@@ -1,0 +1,63 @@
+# Build results
+
+bin/
+obj/
+
+# Visual Studio files
+
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+
+.idea/
+
+# VS Code
+
+.vscode/
+
+# OS files
+
+.DS_Store
+Thumbs.db
+
+# Logs
+
+*.log
+
+# NuGet
+
+packages/
+*.nupkg
+*.snupkg
+
+# Publish output
+
+publish/
+*.publishsettings
+
+# Test results
+
+TestResults/
+
+# Generated files
+
+Generated_Code/
+
+# Windows app packaging
+
+AppPackages/
+BundleArtifacts/
+
+# Temporary files
+
+*.tmp
+*.temp
+
+# Backup files
+
+*.bak
+*.backup
