@@ -7,9 +7,13 @@ namespace NotepadApp
             InitializeComponent();
         }
 
-        private void textBox1_TextChanged(object sender, EventArgs e)
+        private void newNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
-
+            TabPage newPage = new();
+            RichTextBox richTextBox = new();
+            newPage.Controls.Add(richTextBox);
+            richTextBox.Dock = DockStyle.Fill;
+            tabControl1.TabPages.Add(newPage);
         }
     }
 }

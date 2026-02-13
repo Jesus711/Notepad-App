@@ -28,73 +28,118 @@
         /// </summary>
         private void InitializeComponent()
         {
+            tabPage1 = new TabPage();
+            richTextBox1 = new RichTextBox();
             menuStrip1 = new MenuStrip();
-            fileToolStripMenuItem = new ToolStripMenuItem();
-            editToolStripMenuItem = new ToolStripMenuItem();
-            viewToolStripMenuItem = new ToolStripMenuItem();
-            textBox2 = new TextBox();
+            fIleToolStripMenuItem1 = new ToolStripMenuItem();
+            newNoteToolStripMenuItem = new ToolStripMenuItem();
+            editToolStripMenuItem1 = new ToolStripMenuItem();
+            viewToolStripMenuItem1 = new ToolStripMenuItem();
+            emptyToolStripMenuItem = new ToolStripMenuItem();
+            tabControl1 = new TabControl();
+            tabPage1.SuspendLayout();
             menuStrip1.SuspendLayout();
+            tabControl1.SuspendLayout();
             SuspendLayout();
+            // 
+            // tabPage1
+            // 
+            tabPage1.Controls.Add(richTextBox1);
+            tabPage1.Controls.Add(menuStrip1);
+            tabPage1.Location = new Point(4, 29);
+            tabPage1.Name = "tabPage1";
+            tabPage1.Padding = new Padding(3);
+            tabPage1.Size = new Size(1140, 689);
+            tabPage1.TabIndex = 0;
+            tabPage1.Text = "Untitled";
+            tabPage1.UseVisualStyleBackColor = true;
+            // 
+            // richTextBox1
+            // 
+            richTextBox1.Dock = DockStyle.Fill;
+            richTextBox1.Location = new Point(3, 31);
+            richTextBox1.Name = "richTextBox1";
+            richTextBox1.Size = new Size(1134, 655);
+            richTextBox1.TabIndex = 0;
+            richTextBox1.Text = "";
             // 
             // menuStrip1
             // 
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem, viewToolStripMenuItem });
-            menuStrip1.Location = new Point(0, 0);
+            menuStrip1.Items.AddRange(new ToolStripItem[] { fIleToolStripMenuItem1, editToolStripMenuItem1, viewToolStripMenuItem1, emptyToolStripMenuItem });
+            menuStrip1.Location = new Point(3, 3);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(1148, 28);
-            menuStrip1.TabIndex = 0;
-            menuStrip1.Text = "menuStrip1";
+            menuStrip1.Size = new Size(1134, 28);
+            menuStrip1.TabIndex = 1;
             // 
-            // fileToolStripMenuItem
+            // fIleToolStripMenuItem1
             // 
-            fileToolStripMenuItem.Name = "fileToolStripMenuItem";
-            fileToolStripMenuItem.Size = new Size(46, 24);
-            fileToolStripMenuItem.Text = "File";
+            fIleToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { newNoteToolStripMenuItem });
+            fIleToolStripMenuItem1.Name = "fIleToolStripMenuItem1";
+            fIleToolStripMenuItem1.Size = new Size(46, 24);
+            fIleToolStripMenuItem1.Text = "File";
             // 
-            // editToolStripMenuItem
+            // newNoteToolStripMenuItem
             // 
-            editToolStripMenuItem.Name = "editToolStripMenuItem";
-            editToolStripMenuItem.Size = new Size(49, 24);
-            editToolStripMenuItem.Text = "Edit";
+            newNoteToolStripMenuItem.Name = "newNoteToolStripMenuItem";
+            newNoteToolStripMenuItem.Size = new Size(186, 26);
+            newNoteToolStripMenuItem.Text = "New Note Tab";
+            newNoteToolStripMenuItem.Click += newNoteToolStripMenuItem_Click;
             // 
-            // viewToolStripMenuItem
+            // editToolStripMenuItem1
             // 
-            viewToolStripMenuItem.Name = "viewToolStripMenuItem";
-            viewToolStripMenuItem.Size = new Size(55, 24);
-            viewToolStripMenuItem.Text = "View";
+            editToolStripMenuItem1.Name = "editToolStripMenuItem1";
+            editToolStripMenuItem1.Size = new Size(49, 24);
+            editToolStripMenuItem1.Text = "Edit";
             // 
-            // textBox2
+            // viewToolStripMenuItem1
             // 
-            textBox2.Location = new Point(12, 31);
-            textBox2.Multiline = true;
-            textBox2.Name = "textBox2";
-            textBox2.PlaceholderText = "Typing begins here...";
-            textBox2.Size = new Size(1136, 679);
-            textBox2.TabIndex = 2;
+            viewToolStripMenuItem1.Name = "viewToolStripMenuItem1";
+            viewToolStripMenuItem1.Size = new Size(55, 24);
+            viewToolStripMenuItem1.Text = "View";
+            // 
+            // emptyToolStripMenuItem
+            // 
+            emptyToolStripMenuItem.Alignment = ToolStripItemAlignment.Right;
+            emptyToolStripMenuItem.Name = "emptyToolStripMenuItem";
+            emptyToolStripMenuItem.Size = new Size(76, 24);
+            emptyToolStripMenuItem.Text = "Settings";
+            // 
+            // tabControl1
+            // 
+            tabControl1.Controls.Add(tabPage1);
+            tabControl1.Dock = DockStyle.Fill;
+            tabControl1.Location = new Point(0, 0);
+            tabControl1.Name = "tabControl1";
+            tabControl1.SelectedIndex = 0;
+            tabControl1.Size = new Size(1148, 722);
+            tabControl1.TabIndex = 4;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1148, 722);
-            Controls.Add(textBox2);
-            Controls.Add(menuStrip1);
-            MainMenuStrip = menuStrip1;
+            Controls.Add(tabControl1);
             Name = "Form1";
             Text = "Form1";
+            tabPage1.ResumeLayout(false);
+            tabPage1.PerformLayout();
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
+            tabControl1.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
-
+        private TabPage tabPage1;
+        private RichTextBox richTextBox1;
         private MenuStrip menuStrip1;
-        private ToolStripMenuItem fileToolStripMenuItem;
-        private ToolStripMenuItem editToolStripMenuItem;
-        private ToolStripMenuItem viewToolStripMenuItem;
-        private TextBox textBox2;
+        private ToolStripMenuItem fIleToolStripMenuItem1;
+        private ToolStripMenuItem newNoteToolStripMenuItem;
+        private ToolStripMenuItem editToolStripMenuItem1;
+        private ToolStripMenuItem viewToolStripMenuItem1;
+        private ToolStripMenuItem emptyToolStripMenuItem;
+        private TabControl tabControl1;
     }
 }
