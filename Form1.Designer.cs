@@ -44,19 +44,23 @@
             // 
             // tabPage1
             // 
+            tabPage1.BackColor = Color.Transparent;
             tabPage1.Controls.Add(richTextBox1);
             tabPage1.Controls.Add(menuStrip1);
+            tabPage1.ForeColor = Color.Black;
             tabPage1.Location = new Point(4, 29);
             tabPage1.Name = "tabPage1";
             tabPage1.Padding = new Padding(3);
             tabPage1.Size = new Size(1140, 689);
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Untitled";
-            tabPage1.UseVisualStyleBackColor = true;
             // 
             // richTextBox1
             // 
+            richTextBox1.BackColor = Color.Black;
             richTextBox1.Dock = DockStyle.Fill;
+            richTextBox1.Font = new Font("Segoe UI", 16.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            richTextBox1.ForeColor = Color.White;
             richTextBox1.Location = new Point(3, 31);
             richTextBox1.Name = "richTextBox1";
             richTextBox1.Size = new Size(1134, 655);
@@ -65,6 +69,7 @@
             // 
             // menuStrip1
             // 
+            menuStrip1.BackColor = Color.Transparent;
             menuStrip1.ImageScalingSize = new Size(20, 20);
             menuStrip1.Items.AddRange(new ToolStripItem[] { fIleToolStripMenuItem1, editToolStripMenuItem1, viewToolStripMenuItem1, emptyToolStripMenuItem });
             menuStrip1.Location = new Point(3, 3);
@@ -119,10 +124,13 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.White;
             ClientSize = new Size(1148, 722);
             Controls.Add(tabControl1);
+            ForeColor = Color.Black;
             Name = "Form1";
             Text = "Form1";
+            Load += Form1_Load;
             tabPage1.ResumeLayout(false);
             tabPage1.PerformLayout();
             menuStrip1.ResumeLayout(false);
