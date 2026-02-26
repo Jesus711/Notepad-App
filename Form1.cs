@@ -5,16 +5,27 @@ namespace NotepadApp
     public partial class Form1 : Form
     {
 
-        private string currentFilePath = "";
-
         public Form1()
         {
             InitializeComponent();
+            this.Text = "Notepad";
+
+            string prevOpenFiles = Properties.Settings.Default.OpenFiles;
+
+            if (!string.IsNullOrEmpty(prevOpenFiles))
+            {
+                string[] files = prevOpenFiles.Split('|');
+                foreach (string file in files)
+                {
+                    if (File.Exists(file))
+                    {
+                        createNewTab(file);
+                    }
+                }
+            }
 
             bool savedTheme = Properties.Settings.Default.isDarkMode;
-
             darkModeToolStripMenuItem.Checked = savedTheme;
-
             ApplyTheme(savedTheme);
         }
 
@@ -39,9 +50,10 @@ namespace NotepadApp
             return rtb;
         }
 
-        void createNewTab(string title = "Untitled")
+        void createNewTab(string filePath = "")
         {
-            TabPage tab = new TabPage(title);
+            TabPage tab = new TabPage();
+            tab.Tag = filePath;
 
             Panel container = new Panel();
 
@@ -50,8 +62,27 @@ namespace NotepadApp
 
             RichTextBox editor = createNoteEditor();
 
+
+            if (string.IsNullOrEmpty(filePath))
+            {
+                tab.Text = "Untitlied";
+            }
+            else
+            {
+                if (Path.GetExtension(filePath) == ".rtf")
+                {
+                    editor.LoadFile(filePath, RichTextBoxStreamType.RichText);
+                }
+                else
+                {
+                    editor.LoadFile(filePath, RichTextBoxStreamType.PlainText);
+                }
+                tab.Text = Path.GetFileName(filePath);
+            }
+
             container.Controls.Add(editor);
             tab.Controls.Add(container);
+
             tabControl1.TabPages.Add(tab);
             tabControl1.SelectedTab = tab;
         }
@@ -68,26 +99,52 @@ namespace NotepadApp
 
             openFileDialog.Filter = "Text Files (*.txt)|*.txt|Rich Text Files (*.rtf)|*.rtf|All Files (*.*)|*.*";
 
+            string filePath = "";
+
             if (openFileDialog.ShowDialog() == DialogResult.OK)
             {
-                currentFilePath = openFileDialog.FileName;
+                filePath = openFileDialog.FileName;
 
-                if (Path.GetExtension(currentFilePath) == ".rtf")
-                {
-                    richTextBox1.LoadFile(currentFilePath, RichTextBoxStreamType.RichText);
-                }
-                else
-                {
-                    richTextBox1.LoadFile(currentFilePath, RichTextBoxStreamType.PlainText);
-                }
-
-                this.Text = Path.GetFileName(currentFilePath);
+                createNewTab(filePath);
             }
+        }
+
+
+        private RichTextBox GetCurrentEditor()
+        {
+            if (tabControl1.SelectedTab == null)
+                return null;
+
+            foreach (Control ctrl in tabControl1.SelectedTab.Controls)
+            {
+                if (ctrl is Panel panel)
+                {
+                    foreach (Control inner in panel.Controls)
+                    {
+                        if (inner is RichTextBox rtb)
+                            return rtb;
+                    }
+                }
+            }
+
+            return null;
         }
 
         private void saveToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(currentFilePath))
+
+            var tab = tabControl1.SelectedTab;
+            var rtb = GetCurrentEditor();
+
+            if (tab == null || rtb == null)
+            {
+                return;
+            }
+
+            string filePath = tab.Tag as string;
+
+
+            if (string.IsNullOrEmpty(filePath))
             {
 
                 SaveFileDialog saveDialog = new SaveFileDialog();
@@ -96,7 +153,8 @@ namespace NotepadApp
 
                 if (saveDialog.ShowDialog() == DialogResult.OK)
                 {
-                    currentFilePath = saveDialog.FileName;
+                    filePath = saveDialog.FileName;
+                    tab.Tag = filePath;
                 }
                 else
                 {
@@ -104,16 +162,16 @@ namespace NotepadApp
                 }
             }
 
-            if (Path.GetExtension(currentFilePath) == ".rtf")
+            if (Path.GetExtension(filePath) == ".rtf")
             {
-                richTextBox1.SaveFile(currentFilePath, RichTextBoxStreamType.RichText);
+                richTextBox1.SaveFile(filePath, RichTextBoxStreamType.RichText);
             }
             else
             {
-                richTextBox1.SaveFile(currentFilePath, RichTextBoxStreamType.PlainText);
+                richTextBox1.SaveFile(filePath, RichTextBoxStreamType.PlainText);
             }
 
-            this.Text = Path.GetFileName(currentFilePath);
+            tab.Text = Path.GetFileName(filePath);
         }
 
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
@@ -142,7 +200,7 @@ namespace NotepadApp
             Color backColor = darkMode ? Color.FromArgb(30, 30, 30) : Color.White;
             Color foreColor = darkMode ? Color.White : Color.Black;
             Color menuBack = darkMode ? Color.FromArgb(45, 45, 45) : SystemColors.Control;
-            Color menuFore  = darkMode ? Color.White: Color.Black;
+            Color menuFore = darkMode ? Color.White : Color.Black;
             int textSize = 10;
 
             this.BackColor = backColor;
@@ -176,5 +234,53 @@ namespace NotepadApp
                 }
             }
         }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+
+            List<string> paths = new List<string>();
+
+            foreach (TabPage tab in tabControl1.TabPages)
+            {
+                string path = tab.Tag as string;
+
+                if (!string.IsNullOrEmpty(path))
+                {
+                    paths.Add(path);
+                }
+            }
+
+            Properties.Settings.Default.OpenFiles = string.Join("|", paths);
+
+            Properties.Settings.Default.Save();
+        }
+
+        private void tabControl1_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            e.Graphics.DrawString("X", e.Font, Brushes.Black, e.Bounds.Right - 25, e.Bounds.Top + 4);
+            e.Graphics.DrawString(this.tabControl1.TabPages[e.Index].Text, e.Font, Brushes.Black, e.Bounds.Left + 5, e.Bounds.Top + 4);
+            e.DrawFocusRectangle();
+        }
+
+        private void tabControl1_MouseDown(object sender, MouseEventArgs e)
+        {
+            for (int i = 0; i < tabControl1.TabPages.Count; i++)
+            {
+                Rectangle r = tabControl1.GetTabRect(i);
+                Rectangle closeButton = new Rectangle(r.Right - 25, r.Top + 4, 10, 10);
+
+                if (closeButton.Contains(e.Location))
+                {
+                    // Prevent from first tab being removed
+                    if (i != 0)
+                    {
+                        tabControl1.TabPages.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+        }
+
     }
 }

@@ -121,10 +121,10 @@
             tabPage1.BackColor = Color.Transparent;
             tabPage1.BackgroundImageLayout = ImageLayout.None;
             tabPage1.Controls.Add(panel1);
-            tabPage1.Location = new Point(4, 32);
+            tabPage1.Location = new Point(4, 36);
             tabPage1.Name = "tabPage1";
             tabPage1.Padding = new Padding(3);
-            tabPage1.Size = new Size(1140, 655);
+            tabPage1.Size = new Size(1140, 651);
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Untitled";
             // 
@@ -137,7 +137,7 @@
             panel1.Location = new Point(3, 3);
             panel1.Name = "panel1";
             panel1.Padding = new Padding(4);
-            panel1.Size = new Size(1134, 649);
+            panel1.Size = new Size(1134, 645);
             panel1.TabIndex = 1;
             // 
             // richTextBox1
@@ -148,7 +148,7 @@
             richTextBox1.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
             richTextBox1.Location = new Point(4, 4);
             richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new Size(1126, 641);
+            richTextBox1.Size = new Size(1126, 637);
             richTextBox1.TabIndex = 0;
             richTextBox1.Text = "Test Note text";
             // 
@@ -156,12 +156,16 @@
             // 
             tabControl1.Controls.Add(tabPage1);
             tabControl1.Dock = DockStyle.Fill;
+            tabControl1.DrawMode = TabDrawMode.OwnerDrawFixed;
             tabControl1.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
             tabControl1.Location = new Point(0, 31);
             tabControl1.Name = "tabControl1";
+            tabControl1.Padding = new Point(15, 5);
             tabControl1.SelectedIndex = 0;
             tabControl1.Size = new Size(1148, 691);
             tabControl1.TabIndex = 1;
+            tabControl1.DrawItem += tabControl1_DrawItem;
+            tabControl1.MouseDown += tabControl1_MouseDown;
             // 
             // Form1
             // 
