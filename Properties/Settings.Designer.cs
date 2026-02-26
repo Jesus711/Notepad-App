@@ -34,5 +34,17 @@ namespace NotepadApp.Properties {
                 this["isDarkMode"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("\"\"")]
+        public string OpenFiles {
+            get {
+                return ((string)(this["OpenFiles"]));
+            }
+            set {
+                this["OpenFiles"] = value;
+            }
+        }
     }
 }
