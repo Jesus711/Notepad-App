@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection.Emit;
 
 namespace NotepadApp
 {
@@ -9,6 +10,49 @@ namespace NotepadApp
         {
             InitializeComponent();
             this.Text = "Notepad";
+            tabControl1.TabPages.Clear();
+
+            string tabAlignment = Properties.Settings.Default.Alignment;
+
+            switch (tabAlignment)
+            {
+                case "Top":
+                    tabControl1.Alignment = TabAlignment.Top;
+                    topToolStripMenuItem.Checked = true;
+                    tabControl1.ItemSize = new Size(200, 40);
+                    break;
+                case "Left":
+                    tabControl1.Alignment = TabAlignment.Left;
+                    leftToolStripMenuItem.Checked = true;
+                    tabControl1.ItemSize = new Size(40, 200);
+                    break;
+                case "Bottom":
+                    tabControl1.Alignment = TabAlignment.Bottom;
+                    bottomToolStripMenuItem.Checked = true;
+                    tabControl1.ItemSize = new Size(200, 40);
+                    break;
+                case "Right":
+                    tabControl1.Alignment = TabAlignment.Right;
+                    rightToolStripMenuItem.Checked = true;
+                    tabControl1.ItemSize = new Size(40, 200);
+                    break;
+
+                default:
+                    tabControl1.Alignment = TabAlignment.Top;
+                    topToolStripMenuItem.Checked = true;
+                    break;
+            }
+
+            // Shortcuts
+            saveNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.S;
+            openNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
+            newNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.N;
+
+            topToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Up;
+            leftToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Left;
+            bottomToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Down;
+            rightToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Right;
+
 
             string prevOpenFiles = Properties.Settings.Default.OpenFiles;
 
@@ -22,6 +66,10 @@ namespace NotepadApp
                         createNewTab(file);
                     }
                 }
+            }
+            else
+            {
+                createNewTab();
             }
 
             bool savedTheme = Properties.Settings.Default.isDarkMode;
@@ -55,17 +103,24 @@ namespace NotepadApp
             TabPage tab = new TabPage();
             tab.Tag = filePath;
 
+            bool darkMode = Properties.Settings.Default.isDarkMode;
+
+            tab.BorderStyle = BorderStyle.None;
+            tab.BackColor = darkMode ? Color.FromArgb(40, 40, 40) : Color.Transparent;
+            tab.BackgroundImageLayout = ImageLayout.None;
+
             Panel container = new Panel();
 
+            container.BorderStyle = BorderStyle.None;
             container.Dock = DockStyle.Fill;
-            container.Padding = new Padding(4);
+            container.Padding = new Padding(12);
 
             RichTextBox editor = createNoteEditor();
 
 
             if (string.IsNullOrEmpty(filePath))
             {
-                tab.Text = "Untitlied";
+                tab.Text = "Untitled";
             }
             else
             {
@@ -77,7 +132,7 @@ namespace NotepadApp
                 {
                     editor.LoadFile(filePath, RichTextBoxStreamType.PlainText);
                 }
-                tab.Text = Path.GetFileName(filePath);
+                tab.Text = Path.GetFileNameWithoutExtension(filePath);
             }
 
             container.Controls.Add(editor);
@@ -164,14 +219,14 @@ namespace NotepadApp
 
             if (Path.GetExtension(filePath) == ".rtf")
             {
-                richTextBox1.SaveFile(filePath, RichTextBoxStreamType.RichText);
+                rtb.SaveFile(filePath, RichTextBoxStreamType.RichText);
             }
             else
             {
-                richTextBox1.SaveFile(filePath, RichTextBoxStreamType.PlainText);
+                rtb.SaveFile(filePath, RichTextBoxStreamType.PlainText);
             }
 
-            tab.Text = Path.GetFileName(filePath);
+            tab.Text = Path.GetFileNameWithoutExtension(filePath);
         }
 
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
@@ -258,29 +313,164 @@ namespace NotepadApp
 
         private void tabControl1_DrawItem(object sender, DrawItemEventArgs e)
         {
-            e.Graphics.DrawString("X", e.Font, Brushes.Black, e.Bounds.Right - 25, e.Bounds.Top + 4);
-            e.Graphics.DrawString(this.tabControl1.TabPages[e.Index].Text, e.Font, Brushes.Black, e.Bounds.Left + 5, e.Bounds.Top + 4);
-            e.DrawFocusRectangle();
+            TabControl tab = sender as TabControl;
+            TabPage page = tab.TabPages[e.Index];
+            Rectangle tabRect = tab.GetTabRect(e.Index);
+
+            tabRect.Width -= 6;
+            tabRect.X += 3;
+
+            bool darkMode = Properties.Settings.Default.isDarkMode;
+
+            Color backColor = darkMode ? Color.Black : Color.White;
+            Color textColor = darkMode ? Color.White : Color.Black;
+            Brush brushColor = darkMode ? Brushes.White : Brushes.Black;
+            Color activeTab = darkMode ? Color.FromArgb(30, 30, 30) : Color.LightSkyBlue;
+            Color nonActiveTab = darkMode ? Color.FromArgb(80, 80, 80) : Color.LightGray;
+
+            SolidBrush brush = new SolidBrush(nonActiveTab);
+
+            if (e.Index == tab.SelectedIndex)
+            {
+                brush = new SolidBrush(activeTab);
+            }
+
+            e.Graphics.FillRectangle(brush, tabRect);
+
+            Rectangle textRect = new Rectangle(
+                tabRect.Left + 8,   // left padding
+                tabRect.Top,
+                tabRect.Width - 20, // Close button
+                tabRect.Height
+            );
+
+            // Draw tab text
+            TextRenderer.DrawText(
+                e.Graphics,
+                page.Text,
+                e.Font,
+                textRect,
+                textColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter
+            );
+
+            FontFamily fontFamily = new FontFamily("Arial");
+            Font buttonFont = new Font(
+               fontFamily,
+               18,
+               FontStyle.Bold,
+               GraphicsUnit.Pixel);
+
+            // Draw X only on selected tab
+            if (e.Index == tab.SelectedIndex)
+            {
+                Rectangle closeButton = new Rectangle(
+                    tabRect.Right - 24,
+                    tabRect.Top + 10,
+                    20,
+                    20
+                );
+
+                e.Graphics.DrawString("X", buttonFont, brushColor, closeButton);
+            }
         }
 
         private void tabControl1_MouseDown(object sender, MouseEventArgs e)
         {
-            for (int i = 0; i < tabControl1.TabPages.Count; i++)
-            {
-                Rectangle r = tabControl1.GetTabRect(i);
-                Rectangle closeButton = new Rectangle(r.Right - 25, r.Top + 4, 10, 10);
+            int selectedIndex = tabControl1.SelectedIndex;
+            if (selectedIndex < 0) return;
 
-                if (closeButton.Contains(e.Location))
-                {
-                    // Prevent from first tab being removed
-                    if (i != 0)
-                    {
-                        tabControl1.TabPages.RemoveAt(i);
-                        break;
-                    }
-                }
+            Rectangle tabRect = tabControl1.GetTabRect(selectedIndex);
+
+            Rectangle closeButton = new Rectangle(
+                tabRect.Right - 24,
+                tabRect.Top + 10,
+                20,
+                20
+            );
+
+            if (closeButton.Contains(e.Location))
+            {
+                tabControl1.TabPages.RemoveAt(selectedIndex);
             }
         }
 
+        private void tabControl1_Paint(object sender, PaintEventArgs e)
+        {
+        }
+
+        private void bottomToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            updateAlignmentCheck();
+            tabControl1.Alignment = TabAlignment.Bottom;
+            tabControl1.ItemSize = new Size(200, 40);
+            Properties.Settings.Default.Alignment = "Bottom";
+            Properties.Settings.Default.Save();
+        }
+
+        private void topToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            updateAlignmentCheck();
+            tabControl1.Alignment = TabAlignment.Top;
+            tabControl1.ItemSize = new Size(200, 40);
+
+            Properties.Settings.Default.Alignment = "Top";
+            Properties.Settings.Default.Save();
+        }
+
+        private void leftToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            updateAlignmentCheck();
+            tabControl1.Alignment = TabAlignment.Left;
+            tabControl1.ItemSize = new Size(40, 200);
+            Properties.Settings.Default.Alignment = "Left";
+            Properties.Settings.Default.Save();
+        }
+
+        private void rightToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            updateAlignmentCheck();
+            tabControl1.Alignment = TabAlignment.Right;
+            tabControl1.ItemSize = new Size(40, 200);
+            Properties.Settings.Default.Alignment = "Right";
+            Properties.Settings.Default.Save();
+        }
+
+
+        private void updateAlignmentCheck()
+        {
+            switch (Properties.Settings.Default.Alignment)
+            {
+                case "Top":
+                    topToolStripMenuItem.Checked = false;
+                    break;
+                case "Left":
+                    leftToolStripMenuItem.Checked = false;
+                    break;
+                case "Bottom":
+                    bottomToolStripMenuItem.Checked = false;
+                    break;
+                case "Right":
+                    rightToolStripMenuItem.Checked = false;
+                    break;
+            }
+        }
+
+        private void tabControl1_MouseHover(object sender, EventArgs e)
+        {
+            Debug.WriteLine(sender.GetType().ToString() + ": MouseHover");
+
+        }
+
+        private void tabControl1_MouseEnter(object sender, EventArgs e)
+        {
+            Debug.WriteLine(sender.GetType().ToString() + ": MouseLeave");
+
+        }
+
+        private void tabControl1_MouseLeave(object sender, EventArgs e)
+        {
+            Debug.WriteLine(sender.GetType().ToString() + ": MouseLeave");
+        }
     }
 }

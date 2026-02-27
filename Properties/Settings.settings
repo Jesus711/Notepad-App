@@ -8,5 +8,8 @@
     <Setting Name="OpenFiles" Type="System.String" Scope="User">
       <Value Profile="(Default)">""</Value>
     </Setting>
+    <Setting Name="Alignment" Type="System.String" Scope="User">
+      <Value Profile="(Default)">"Top"</Value>
+    </Setting>
   </Settings>
 </SettingsFile>
