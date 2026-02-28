@@ -58,5 +58,40 @@ namespace NotepadApp.Properties {
                 this["Alignment"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Segoe UI, 12pt")]
+        public global::System.Drawing.Font Font {
+            get {
+                return ((global::System.Drawing.Font)(this["Font"]));
+            }
+            set {
+                this["Font"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Segoe UI, 10.2pt")]
+        public global::System.Drawing.Font UIFont {
+            get {
+                return ((global::System.Drawing.Font)(this["UIFont"]));
+            }
+            set {
+                this["UIFont"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        public global::System.Drawing.Color TabColor {
+            get {
+                return ((global::System.Drawing.Color)(this["TabColor"]));
+            }
+            set {
+                this["TabColor"] = value;
+            }
+        }
     }
 }
