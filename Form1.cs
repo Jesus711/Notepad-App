@@ -1,11 +1,14 @@
 using System.Diagnostics;
-using System.Reflection.Emit;
 
 namespace NotepadApp
 {
     public partial class Form1 : Form
     {
+        private Font textBoxFont;
+        private Font uiFont;
 
+        private int hoverIndex = -1;
+        private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>(); // May add StringComparer.OrdinalIgnoreCase to make Text.txt and text.txt the same file
         public Form1()
         {
             InitializeComponent();
@@ -52,9 +55,11 @@ namespace NotepadApp
             leftToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Left;
             bottomToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Down;
             rightToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Right;
-
+            tabControl1.Multiline = false;
 
             string prevOpenFiles = Properties.Settings.Default.OpenFiles;
+            textBoxFont = Properties.Settings.Default.Font;
+            uiFont = Properties.Settings.Default.UIFont;
 
             if (!string.IsNullOrEmpty(prevOpenFiles))
             {
@@ -63,7 +68,8 @@ namespace NotepadApp
                 {
                     if (File.Exists(file))
                     {
-                        createNewTab(file);
+                        TabPage tab = createNewTab(file);
+                        openedFiles[file] = tab;
                     }
                 }
             }
@@ -75,6 +81,7 @@ namespace NotepadApp
             bool savedTheme = Properties.Settings.Default.isDarkMode;
             darkModeToolStripMenuItem.Checked = savedTheme;
             ApplyTheme(savedTheme);
+            ApplyFont();
         }
 
         private void newNoteToolStripMenuItem_Click(object sender, EventArgs e)
@@ -88,7 +95,7 @@ namespace NotepadApp
             rtb.Dock = DockStyle.Fill;
 
             rtb.BorderStyle = BorderStyle.None;
-            rtb.Font = new Font("Segoe UI", 10);
+            rtb.Font = textBoxFont;
             rtb.WordWrap = true;
             rtb.AcceptsTab = true;
             bool darkMode = Properties.Settings.Default.isDarkMode;
@@ -98,7 +105,7 @@ namespace NotepadApp
             return rtb;
         }
 
-        void createNewTab(string filePath = "")
+        TabPage createNewTab(string filePath = "")
         {
             TabPage tab = new TabPage();
             tab.Tag = filePath;
@@ -106,13 +113,12 @@ namespace NotepadApp
             bool darkMode = Properties.Settings.Default.isDarkMode;
 
             tab.BorderStyle = BorderStyle.None;
-            tab.BackColor = darkMode ? Color.FromArgb(40, 40, 40) : Color.Transparent;
-            tab.BackgroundImageLayout = ImageLayout.None;
 
             Panel container = new Panel();
 
             container.BorderStyle = BorderStyle.None;
             container.Dock = DockStyle.Fill;
+            container.BackColor = darkMode ? Color.Black : Color.White;
             container.Padding = new Padding(12);
 
             RichTextBox editor = createNoteEditor();
@@ -140,6 +146,7 @@ namespace NotepadApp
 
             tabControl1.TabPages.Add(tab);
             tabControl1.SelectedTab = tab;
+            return tab;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -160,7 +167,16 @@ namespace NotepadApp
             {
                 filePath = openFileDialog.FileName;
 
-                createNewTab(filePath);
+                if (openedFiles.TryGetValue(filePath, out var existingTab))
+                {
+
+                    tabControl1.SelectedTab = existingTab;
+                }
+                else
+                {
+                    TabPage tab = createNewTab(filePath);
+                    openedFiles[filePath] = tab;
+                }
             }
         }
 
@@ -266,7 +282,6 @@ namespace NotepadApp
             {
                 menuItem.BackColor = menuBack;
                 menuItem.ForeColor = menuFore;
-                menuItem.Font = new Font("Segoe UI", textSize);
             }
 
             foreach (TabPage tab in tabControl1.TabPages)
@@ -316,7 +331,7 @@ namespace NotepadApp
             TabControl tab = sender as TabControl;
             TabPage page = tab.TabPages[e.Index];
             Rectangle tabRect = tab.GetTabRect(e.Index);
-
+            // Create spacing between tabs
             tabRect.Width -= 6;
             tabRect.X += 3;
 
@@ -325,14 +340,19 @@ namespace NotepadApp
             Color backColor = darkMode ? Color.Black : Color.White;
             Color textColor = darkMode ? Color.White : Color.Black;
             Brush brushColor = darkMode ? Brushes.White : Brushes.Black;
-            Color activeTab = darkMode ? Color.FromArgb(30, 30, 30) : Color.LightSkyBlue;
-            Color nonActiveTab = darkMode ? Color.FromArgb(80, 80, 80) : Color.LightGray;
+            Color activeTab = darkMode ? Color.FromArgb(30, 30, 30) : Color.FromArgb(161, 202, 241);
+            Color hoverTab = darkMode ? Color.FromArgb(50, 50, 50) : Color.FromArgb(210, 230, 255);
+            Color nonActiveTab = darkMode ? Color.FromArgb(80, 80, 80) : Color.FromArgb(202, 211, 216);
 
             SolidBrush brush = new SolidBrush(nonActiveTab);
 
             if (e.Index == tab.SelectedIndex)
             {
                 brush = new SolidBrush(activeTab);
+            }
+            else if (e.Index == hoverIndex)
+            {
+                brush = new SolidBrush(hoverTab);
             }
 
             e.Graphics.FillRectangle(brush, tabRect);
@@ -362,7 +382,7 @@ namespace NotepadApp
                GraphicsUnit.Pixel);
 
             // Draw X only on selected tab
-            if (e.Index == tab.SelectedIndex)
+            if (e.Index == tab.SelectedIndex || e.Index == hoverIndex)
             {
                 Rectangle closeButton = new Rectangle(
                     tabRect.Right - 24,
@@ -380,6 +400,8 @@ namespace NotepadApp
             int selectedIndex = tabControl1.SelectedIndex;
             if (selectedIndex < 0) return;
 
+            TabPage tab = tabControl1.TabPages[selectedIndex];
+
             Rectangle tabRect = tabControl1.GetTabRect(selectedIndex);
 
             Rectangle closeButton = new Rectangle(
@@ -392,11 +414,8 @@ namespace NotepadApp
             if (closeButton.Contains(e.Location))
             {
                 tabControl1.TabPages.RemoveAt(selectedIndex);
+                openedFiles.Remove(tab.Tag as string);
             }
-        }
-
-        private void tabControl1_Paint(object sender, PaintEventArgs e)
-        {
         }
 
         private void bottomToolStripMenuItem_Click(object sender, EventArgs e)
@@ -456,21 +475,106 @@ namespace NotepadApp
             }
         }
 
-        private void tabControl1_MouseHover(object sender, EventArgs e)
-        {
-            Debug.WriteLine(sender.GetType().ToString() + ": MouseHover");
-
-        }
-
-        private void tabControl1_MouseEnter(object sender, EventArgs e)
-        {
-            Debug.WriteLine(sender.GetType().ToString() + ": MouseLeave");
-
-        }
-
         private void tabControl1_MouseLeave(object sender, EventArgs e)
         {
-            Debug.WriteLine(sender.GetType().ToString() + ": MouseLeave");
+            if (hoverIndex != -1)
+            {
+                hoverIndex = -1;
+                tabControl1.Invalidate();
+            }
+        }
+
+        private void tabControl1_MouseMove(object sender, MouseEventArgs e)
+        {
+            int newIndex = -1;
+
+            for (int i = 0; i < tabControl1.TabPages.Count; i++)
+            {
+                if (tabControl1.GetTabRect(i).Contains(e.Location))
+                {
+                    newIndex = i;
+                    break;
+                }
+            }
+
+            if (newIndex != hoverIndex)
+            {
+                hoverIndex = newIndex;
+                tabControl1.Invalidate();
+            }
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void changeFontToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FontDialog fontDialog = new FontDialog();
+            Font newFont = null;
+
+            if (fontDialog.ShowDialog() == DialogResult.OK)
+            {
+                newFont = fontDialog.Font;
+            }
+            else
+            {
+                return;
+            }
+
+            textBoxFont = newFont;
+            Properties.Settings.Default.Font = newFont;
+            Properties.Settings.Default.Save();
+            ApplyFont();
+        }
+
+        private void ApplyFont()
+        {
+
+            foreach (ToolStripMenuItem menuItem in menuStrip1.Items)
+            {
+                menuItem.Font = uiFont;
+            }
+
+            tabControl1.Font = uiFont;
+
+            foreach (TabPage tab in tabControl1.TabPages)
+            {
+                foreach (Control ctrl in tab.Controls)
+                {
+                    if (ctrl is Panel panel)
+                    {
+                        foreach (Control control in panel.Controls)
+                        {
+                            if (control is RichTextBox rtb)
+                            {
+                                rtb.Font = textBoxFont;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void uIFontToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FontDialog fontDialog = new FontDialog();
+            Font newFont = null;
+
+            if (fontDialog.ShowDialog() == DialogResult.OK)
+            {
+                newFont = fontDialog.Font;
+            }
+            else
+            {
+                return;
+            }
+
+            uiFont = newFont;
+            Properties.Settings.Default.UIFont = newFont;
+            Properties.Settings.Default.Save();
+            ApplyFont();
         }
     }
 }
