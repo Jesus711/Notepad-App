@@ -6,13 +6,15 @@ namespace NotepadApp
     {
         private Font textBoxFont;
         private Font uiFont;
+        private int tabWidth = 240;
+        private int tabHeight = 50;
 
         private int hoverIndex = -1;
-        private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>(); // May add StringComparer.OrdinalIgnoreCase to make Text.txt and text.txt the same file
+        private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>(); 
+        // May add StringComparer.OrdinalIgnoreCase to make Text.txt and text.txt the same file
         public Form1()
         {
             InitializeComponent();
-            this.Text = "Notepad";
             tabControl1.TabPages.Clear();
 
             string tabAlignment = Properties.Settings.Default.Alignment;
@@ -22,27 +24,28 @@ namespace NotepadApp
                 case "Top":
                     tabControl1.Alignment = TabAlignment.Top;
                     topToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(200, 40);
+                    tabControl1.ItemSize = new Size(tabWidth, tabHeight);
                     break;
                 case "Left":
                     tabControl1.Alignment = TabAlignment.Left;
                     leftToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(40, 200);
+                    tabControl1.ItemSize = new Size(tabHeight, tabWidth);
                     break;
                 case "Bottom":
                     tabControl1.Alignment = TabAlignment.Bottom;
                     bottomToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(200, 40);
+                    tabControl1.ItemSize = new Size(tabWidth, tabHeight);
                     break;
                 case "Right":
                     tabControl1.Alignment = TabAlignment.Right;
                     rightToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(40, 200);
+                    tabControl1.ItemSize = new Size(tabHeight, tabWidth);
                     break;
 
                 default:
                     tabControl1.Alignment = TabAlignment.Top;
                     topToolStripMenuItem.Checked = true;
+                    tabControl1.ItemSize = new Size(tabWidth, tabHeight);
                     break;
             }
 
@@ -56,6 +59,20 @@ namespace NotepadApp
             bottomToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Down;
             rightToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Right;
             tabControl1.Multiline = false;
+
+            // Removes the Image and Check Margin from Drop menu items that have no need for them
+            var fileMenu = fileToolStripMenuItem.DropDown as ToolStripDropDownMenu;
+            if (fileMenu != null)
+            {
+                fileMenu.ShowImageMargin = false;
+                fileMenu.ShowCheckMargin = false;
+            }
+            var editMenu = editToolStripMenuItem.DropDown as ToolStripDropDownMenu;
+            if (editMenu != null)
+            {
+                editMenu.ShowImageMargin = false;
+                editMenu.ShowCheckMargin = false;
+            }
 
             string prevOpenFiles = Properties.Settings.Default.OpenFiles;
             textBoxFont = Properties.Settings.Default.Font;
@@ -74,6 +91,12 @@ namespace NotepadApp
                 }
             }
             else
+            {
+                createNewTab();
+            }
+
+            // Incase files stored in property setting were deleted 
+            if (tabControl1.TabPages.Count == 0)
             {
                 createNewTab();
             }
@@ -149,11 +172,6 @@ namespace NotepadApp
             return tab;
         }
 
-        private void Form1_Load(object sender, EventArgs e)
-        {
-
-        }
-
 
         private void openNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -181,7 +199,7 @@ namespace NotepadApp
         }
 
 
-        private RichTextBox GetCurrentEditor()
+        private RichTextBox? GetCurrentEditor()
         {
             if (tabControl1.SelectedTab == null)
                 return null;
@@ -204,16 +222,26 @@ namespace NotepadApp
         private void saveToolStripMenuItem_Click(object sender, EventArgs e)
         {
 
-            var tab = tabControl1.SelectedTab;
-            var rtb = GetCurrentEditor();
+            TabPage? tab = tabControl1.SelectedTab;
+            RichTextBox? rtb = GetCurrentEditor();
 
             if (tab == null || rtb == null)
             {
                 return;
             }
 
-            string filePath = tab.Tag as string;
+            string? filePath = tab.Tag as string;
 
+            if (filePath == null)
+            {
+                return;
+            }
+
+            // Prevents from saving empty files
+            if (rtb.Text.IsWhiteSpace())
+            {
+                return;
+            }
 
             if (string.IsNullOrEmpty(filePath))
             {
@@ -250,12 +278,6 @@ namespace NotepadApp
             Application.Exit();
         }
 
-
-        private void fileToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void darkModeToolStripMenuItem_Click(object sender, EventArgs e)
         {
             bool isDark = darkModeToolStripMenuItem.Checked;
@@ -270,19 +292,21 @@ namespace NotepadApp
         {
             Color backColor = darkMode ? Color.FromArgb(30, 30, 30) : Color.White;
             Color foreColor = darkMode ? Color.White : Color.Black;
-            Color menuBack = darkMode ? Color.FromArgb(45, 45, 45) : SystemColors.Control;
+            Color menuBack = darkMode ? Color.FromArgb(45, 45, 45) : Color.White;
             Color menuFore = darkMode ? Color.White : Color.Black;
-            int textSize = 10;
 
-            this.BackColor = backColor;
+            ProfessionalColorTable colorTable = new MenuColorTable(darkMode);
+            menuStrip1.Renderer = new DarkModeRenderer(colorTable, menuFore);
+
             menuStrip1.BackColor = menuBack;
             menuStrip1.ForeColor = menuFore;
 
-            foreach (ToolStripMenuItem menuItem in menuStrip1.Items)
+            foreach (ToolStripItem item in menuStrip1.Items)
             {
-                menuItem.BackColor = menuBack;
-                menuItem.ForeColor = menuFore;
+                item.BackColor = menuBack;
+                item.ForeColor = menuFore;
             }
+
 
             foreach (TabPage tab in tabControl1.TabPages)
             {
@@ -313,7 +337,7 @@ namespace NotepadApp
 
             foreach (TabPage tab in tabControl1.TabPages)
             {
-                string path = tab.Tag as string;
+                string? path = tab.Tag as string;
 
                 if (!string.IsNullOrEmpty(path))
                 {
@@ -328,9 +352,11 @@ namespace NotepadApp
 
         private void tabControl1_DrawItem(object sender, DrawItemEventArgs e)
         {
-            TabControl tab = sender as TabControl;
+            TabControl? tab = sender as TabControl;
+            if (tab == null) { return; }
             TabPage page = tab.TabPages[e.Index];
             Rectangle tabRect = tab.GetTabRect(e.Index);
+
             // Create spacing between tabs
             tabRect.Width -= 6;
             tabRect.X += 3;
@@ -358,9 +384,9 @@ namespace NotepadApp
             e.Graphics.FillRectangle(brush, tabRect);
 
             Rectangle textRect = new Rectangle(
-                tabRect.Left + 8,   // left padding
+                tabRect.Left + 4,   // left padding
                 tabRect.Top,
-                tabRect.Width - 20, // Close button
+                tabRect.Width - 32, // Close button
                 tabRect.Height
             );
 
@@ -377,7 +403,7 @@ namespace NotepadApp
             FontFamily fontFamily = new FontFamily("Arial");
             Font buttonFont = new Font(
                fontFamily,
-               18,
+               22,
                FontStyle.Bold,
                GraphicsUnit.Pixel);
 
@@ -385,10 +411,10 @@ namespace NotepadApp
             if (e.Index == tab.SelectedIndex || e.Index == hoverIndex)
             {
                 Rectangle closeButton = new Rectangle(
-                    tabRect.Right - 24,
-                    tabRect.Top + 10,
-                    20,
-                    20
+                    tabRect.Right - 28,
+                    tabRect.Top + 12,
+                    24,
+                    24
                 );
 
                 e.Graphics.DrawString("X", buttonFont, brushColor, closeButton);
@@ -401,12 +427,12 @@ namespace NotepadApp
             if (selectedIndex < 0) return;
 
             TabPage tab = tabControl1.TabPages[selectedIndex];
-
+            string? filePath = tab.Tag as string;
             Rectangle tabRect = tabControl1.GetTabRect(selectedIndex);
 
             Rectangle closeButton = new Rectangle(
-                tabRect.Right - 24,
-                tabRect.Top + 10,
+                tabRect.Right - 28,
+                tabRect.Top + 12,
                 20,
                 20
             );
@@ -414,7 +440,10 @@ namespace NotepadApp
             if (closeButton.Contains(e.Location))
             {
                 tabControl1.TabPages.RemoveAt(selectedIndex);
-                openedFiles.Remove(tab.Tag as string);
+                if (filePath != null)
+                {
+                    openedFiles.Remove(filePath);
+                }
             }
         }
 
@@ -422,7 +451,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Bottom;
-            tabControl1.ItemSize = new Size(200, 40);
+            tabControl1.ItemSize = new Size(tabWidth, tabHeight);
             Properties.Settings.Default.Alignment = "Bottom";
             Properties.Settings.Default.Save();
         }
@@ -431,8 +460,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Top;
-            tabControl1.ItemSize = new Size(200, 40);
-
+            tabControl1.ItemSize = new Size(tabWidth, tabHeight);
             Properties.Settings.Default.Alignment = "Top";
             Properties.Settings.Default.Save();
         }
@@ -441,7 +469,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Left;
-            tabControl1.ItemSize = new Size(40, 200);
+            tabControl1.ItemSize = new Size(tabHeight, tabWidth);
             Properties.Settings.Default.Alignment = "Left";
             Properties.Settings.Default.Save();
         }
@@ -450,7 +478,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Right;
-            tabControl1.ItemSize = new Size(40, 200);
+            tabControl1.ItemSize = new Size(tabHeight, tabWidth);
             Properties.Settings.Default.Alignment = "Right";
             Properties.Settings.Default.Save();
         }
@@ -504,15 +532,11 @@ namespace NotepadApp
             }
         }
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
         private void changeFontToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FontDialog fontDialog = new FontDialog();
-            Font newFont = null;
+            fontDialog.Font = Properties.Settings.Default.Font;
+            Font? newFont = null;
 
             if (fontDialog.ShowDialog() == DialogResult.OK)
             {
@@ -560,7 +584,8 @@ namespace NotepadApp
         private void uIFontToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FontDialog fontDialog = new FontDialog();
-            Font newFont = null;
+            fontDialog.Font = Properties.Settings.Default.UIFont;
+            Font? newFont = null;
 
             if (fontDialog.ShowDialog() == DialogResult.OK)
             {
@@ -570,6 +595,8 @@ namespace NotepadApp
             {
                 return;
             }
+
+
 
             uiFont = newFont;
             Properties.Settings.Default.UIFont = newFont;

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             menuStrip1 = new MenuStrip();
             fileToolStripMenuItem = new ToolStripMenuItem();
             newNoteToolStripMenuItem = new ToolStripMenuItem();
@@ -36,6 +37,7 @@
             exitToolStripMenuItem = new ToolStripMenuItem();
             editToolStripMenuItem = new ToolStripMenuItem();
             changeFontToolStripMenuItem = new ToolStripMenuItem();
+            uIFontToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
             darkModeToolStripMenuItem = new ToolStripMenuItem();
             tabAlignmentToolStripMenuItem = new ToolStripMenuItem();
@@ -50,7 +52,6 @@
             tabPage2 = new TabPage();
             tabPage3 = new TabPage();
             tabPage4 = new TabPage();
-            uIFontToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
@@ -59,22 +60,25 @@
             // 
             // menuStrip1
             // 
+            menuStrip1.BackColor = Color.White;
             menuStrip1.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
             menuStrip1.ImageScalingSize = new Size(20, 20);
             menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem, viewToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(1148, 31);
+            menuStrip1.Padding = new Padding(6, 8, 0, 8);
+            menuStrip1.Size = new Size(1148, 51);
             menuStrip1.TabIndex = 0;
             menuStrip1.Text = "menuStrip1";
             // 
             // fileToolStripMenuItem
             // 
+            fileToolStripMenuItem.BackColor = Color.White;
             fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { newNoteToolStripMenuItem, openNoteToolStripMenuItem, saveNoteToolStripMenuItem, exitToolStripMenuItem });
             fileToolStripMenuItem.Name = "fileToolStripMenuItem";
-            fileToolStripMenuItem.Size = new Size(49, 27);
+            fileToolStripMenuItem.Padding = new Padding(10, 4, 10, 4);
+            fileToolStripMenuItem.Size = new Size(59, 35);
             fileToolStripMenuItem.Text = "File";
-            fileToolStripMenuItem.Click += fileToolStripMenuItem_Click;
             // 
             // newNoteToolStripMenuItem
             // 
@@ -86,6 +90,7 @@
             // 
             // openNoteToolStripMenuItem
             // 
+            openNoteToolStripMenuItem.DisplayStyle = ToolStripItemDisplayStyle.Text;
             openNoteToolStripMenuItem.Name = "openNoteToolStripMenuItem";
             openNoteToolStripMenuItem.Size = new Size(184, 28);
             openNoteToolStripMenuItem.Text = "Open Note ";
@@ -93,6 +98,7 @@
             // 
             // saveNoteToolStripMenuItem
             // 
+            saveNoteToolStripMenuItem.DisplayStyle = ToolStripItemDisplayStyle.Text;
             saveNoteToolStripMenuItem.Name = "saveNoteToolStripMenuItem";
             saveNoteToolStripMenuItem.Size = new Size(184, 28);
             saveNoteToolStripMenuItem.Text = "Save Note";
@@ -100,6 +106,7 @@
             // 
             // exitToolStripMenuItem
             // 
+            exitToolStripMenuItem.DisplayStyle = ToolStripItemDisplayStyle.Text;
             exitToolStripMenuItem.Name = "exitToolStripMenuItem";
             exitToolStripMenuItem.Size = new Size(184, 28);
             exitToolStripMenuItem.Text = "Exit";
@@ -107,24 +114,34 @@
             // 
             // editToolStripMenuItem
             // 
+            editToolStripMenuItem.BackColor = Color.White;
             editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { changeFontToolStripMenuItem, uIFontToolStripMenuItem });
             editToolStripMenuItem.Name = "editToolStripMenuItem";
-            editToolStripMenuItem.Size = new Size(53, 27);
+            editToolStripMenuItem.Padding = new Padding(10, 4, 10, 4);
+            editToolStripMenuItem.Size = new Size(63, 35);
             editToolStripMenuItem.Text = "Edit";
             // 
             // changeFontToolStripMenuItem
             // 
             changeFontToolStripMenuItem.Name = "changeFontToolStripMenuItem";
-            changeFontToolStripMenuItem.Size = new Size(224, 28);
+            changeFontToolStripMenuItem.Size = new Size(196, 28);
             changeFontToolStripMenuItem.Text = "Text Box Font";
             changeFontToolStripMenuItem.Click += changeFontToolStripMenuItem_Click;
+            // 
+            // uIFontToolStripMenuItem
+            // 
+            uIFontToolStripMenuItem.Name = "uIFontToolStripMenuItem";
+            uIFontToolStripMenuItem.Size = new Size(196, 28);
+            uIFontToolStripMenuItem.Text = "UI Font";
+            uIFontToolStripMenuItem.Click += uIFontToolStripMenuItem_Click;
             // 
             // viewToolStripMenuItem
             // 
             viewToolStripMenuItem.BackColor = Color.White;
             viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { darkModeToolStripMenuItem, tabAlignmentToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
-            viewToolStripMenuItem.Size = new Size(60, 27);
+            viewToolStripMenuItem.Padding = new Padding(10, 4, 10, 4);
+            viewToolStripMenuItem.Size = new Size(70, 35);
             viewToolStripMenuItem.Text = "View";
             // 
             // darkModeToolStripMenuItem
@@ -183,13 +200,14 @@
             tabControl1.Dock = DockStyle.Fill;
             tabControl1.DrawMode = TabDrawMode.OwnerDrawFixed;
             tabControl1.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            tabControl1.ItemSize = new Size(200, 40);
-            tabControl1.Location = new Point(0, 31);
+            tabControl1.ItemSize = new Size(240, 40);
+            tabControl1.Location = new Point(0, 51);
+            tabControl1.Multiline = true;
             tabControl1.Name = "tabControl1";
-            tabControl1.Padding = new Point(20, 0);
+            tabControl1.Padding = new Point(40, 0);
             tabControl1.SelectedIndex = 0;
             tabControl1.ShowToolTips = true;
-            tabControl1.Size = new Size(1148, 691);
+            tabControl1.Size = new Size(1148, 671);
             tabControl1.SizeMode = TabSizeMode.Fixed;
             tabControl1.TabIndex = 1;
             tabControl1.DrawItem += tabControl1_DrawItem;
@@ -205,7 +223,7 @@
             tabPage1.Location = new Point(4, 44);
             tabPage1.Name = "tabPage1";
             tabPage1.Padding = new Padding(3);
-            tabPage1.Size = new Size(1140, 643);
+            tabPage1.Size = new Size(1140, 623);
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Untitled";
             // 
@@ -218,7 +236,7 @@
             panel1.Location = new Point(3, 3);
             panel1.Name = "panel1";
             panel1.Padding = new Padding(2);
-            panel1.Size = new Size(1134, 637);
+            panel1.Size = new Size(1134, 617);
             panel1.TabIndex = 1;
             // 
             // richTextBox1
@@ -230,7 +248,7 @@
             richTextBox1.Location = new Point(2, 2);
             richTextBox1.Name = "richTextBox1";
             richTextBox1.ScrollBars = RichTextBoxScrollBars.ForcedBoth;
-            richTextBox1.Size = new Size(1130, 633);
+            richTextBox1.Size = new Size(1130, 613);
             richTextBox1.TabIndex = 0;
             richTextBox1.Text = "";
             // 
@@ -239,7 +257,7 @@
             tabPage2.Location = new Point(4, 44);
             tabPage2.Name = "tabPage2";
             tabPage2.Padding = new Padding(3);
-            tabPage2.Size = new Size(1140, 643);
+            tabPage2.Size = new Size(1140, 623);
             tabPage2.TabIndex = 1;
             tabPage2.Text = "tabPage2";
             tabPage2.UseVisualStyleBackColor = true;
@@ -249,7 +267,7 @@
             tabPage3.Location = new Point(4, 44);
             tabPage3.Name = "tabPage3";
             tabPage3.Padding = new Padding(3);
-            tabPage3.Size = new Size(1140, 643);
+            tabPage3.Size = new Size(1140, 623);
             tabPage3.TabIndex = 2;
             tabPage3.Text = "tabPage3";
             tabPage3.UseVisualStyleBackColor = true;
@@ -259,17 +277,10 @@
             tabPage4.Location = new Point(4, 44);
             tabPage4.Name = "tabPage4";
             tabPage4.Padding = new Padding(3);
-            tabPage4.Size = new Size(1140, 643);
+            tabPage4.Size = new Size(1140, 623);
             tabPage4.TabIndex = 3;
             tabPage4.Text = "tabPage4";
             tabPage4.UseVisualStyleBackColor = true;
-            // 
-            // uIFontToolStripMenuItem
-            // 
-            uIFontToolStripMenuItem.Name = "uIFontToolStripMenuItem";
-            uIFontToolStripMenuItem.Size = new Size(224, 28);
-            uIFontToolStripMenuItem.Text = "UI Font";
-            uIFontToolStripMenuItem.Click += uIFontToolStripMenuItem_Click;
             // 
             // Form1
             // 
@@ -279,10 +290,11 @@
             ClientSize = new Size(1148, 722);
             Controls.Add(tabControl1);
             Controls.Add(menuStrip1);
+            Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             ForeColor = Color.Black;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
-            Text = "Form1";
-            Load += Form1_Load;
+            Text = "Notepad";
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             tabControl1.ResumeLayout(false);
