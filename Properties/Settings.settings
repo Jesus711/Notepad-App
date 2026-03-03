@@ -17,5 +17,14 @@
     <Setting Name="UIFont" Type="System.Drawing.Font" Scope="User">
       <Value Profile="(Default)">Segoe UI, 16.2pt</Value>
     </Setting>
+    <Setting Name="TabFont" Type="System.Drawing.Font" Scope="User">
+      <Value Profile="(Default)">Segoe UI, 16.2pt</Value>
+    </Setting>
+    <Setting Name="LastWindowSize" Type="System.Drawing.Size" Scope="User">
+      <Value Profile="(Default)">1200, 720</Value>
+    </Setting>
+    <Setting Name="ShowLineNumbers" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

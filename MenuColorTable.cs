@@ -1,7 +1,4 @@
-﻿using System.Drawing;
-using System.Windows.Forms;
-
-public sealed class MenuColorTable : ProfessionalColorTable
+﻿public sealed class MenuColorTable : ProfessionalColorTable
 {
     private bool _isDark;
     private int darkness = 90;

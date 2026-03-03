@@ -1,16 +1,16 @@
-using System.Diagnostics;
-
 namespace NotepadApp
 {
     public partial class Form1 : Form
     {
         private Font textBoxFont;
         private Font uiFont;
+        private Font tabFont;
         private int tabWidth = 240;
         private int tabHeight = 50;
+        private Size lastWindowSize;
 
         private int hoverIndex = -1;
-        private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>(); 
+        private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>();
         // May add StringComparer.OrdinalIgnoreCase to make Text.txt and text.txt the same file
         public Form1()
         {
@@ -77,6 +77,12 @@ namespace NotepadApp
             string prevOpenFiles = Properties.Settings.Default.OpenFiles;
             textBoxFont = Properties.Settings.Default.Font;
             uiFont = Properties.Settings.Default.UIFont;
+            tabFont = Properties.Settings.Default.TabFont;
+
+            lastWindowSize = Properties.Settings.Default.LastWindowSize;
+            this.Size = lastWindowSize;
+
+            bool showLineNumbers = Properties.Settings.Default.ShowLineNumbers;
 
             if (!string.IsNullOrEmpty(prevOpenFiles))
             {
@@ -345,8 +351,10 @@ namespace NotepadApp
                 }
             }
 
-            Properties.Settings.Default.OpenFiles = string.Join("|", paths);
 
+            Properties.Settings.Default.OpenFiles = string.Join("|", paths);
+            Size window = this.Size;
+            Properties.Settings.Default.LastWindowSize = window;
             Properties.Settings.Default.Save();
         }
 
@@ -394,7 +402,7 @@ namespace NotepadApp
             TextRenderer.DrawText(
                 e.Graphics,
                 page.Text,
-                e.Font,
+                tabFont,
                 textRect,
                 textColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter
@@ -535,7 +543,7 @@ namespace NotepadApp
         private void changeFontToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FontDialog fontDialog = new FontDialog();
-            fontDialog.Font = Properties.Settings.Default.Font;
+            fontDialog.Font = textBoxFont;
             Font? newFont = null;
 
             if (fontDialog.ShowDialog() == DialogResult.OK)
@@ -565,6 +573,7 @@ namespace NotepadApp
 
             foreach (TabPage tab in tabControl1.TabPages)
             {
+                tab.Font = tabFont;
                 foreach (Control ctrl in tab.Controls)
                 {
                     if (ctrl is Panel panel)
@@ -584,7 +593,7 @@ namespace NotepadApp
         private void uIFontToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FontDialog fontDialog = new FontDialog();
-            fontDialog.Font = Properties.Settings.Default.UIFont;
+            fontDialog.Font = uiFont;
             Font? newFont = null;
 
             if (fontDialog.ShowDialog() == DialogResult.OK)
@@ -602,6 +611,34 @@ namespace NotepadApp
             Properties.Settings.Default.UIFont = newFont;
             Properties.Settings.Default.Save();
             ApplyFont();
+        }
+
+        private void tabFontToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FontDialog fontDialog = new FontDialog();
+            fontDialog.Font = tabFont;
+            Font? newFont = null;
+
+            if (fontDialog.ShowDialog() == DialogResult.OK)
+            {
+                newFont = fontDialog.Font;
+            }
+            else
+            {
+                return;
+            }
+
+
+
+            tabFont = newFont;
+            Properties.Settings.Default.TabFont = newFont;
+            Properties.Settings.Default.Save();
+            ApplyFont();
+        }
+
+        private void showLineNumbersToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
