@@ -12,13 +12,10 @@
       <Value Profile="(Default)">"Top"</Value>
     </Setting>
     <Setting Name="Font" Type="System.Drawing.Font" Scope="User">
-      <Value Profile="(Default)">Segoe UI, 12pt</Value>
+      <Value Profile="(Default)">Segoe UI, 16.2pt</Value>
     </Setting>
     <Setting Name="UIFont" Type="System.Drawing.Font" Scope="User">
-      <Value Profile="(Default)">Segoe UI, 10.2pt</Value>
-    </Setting>
-    <Setting Name="TabColor" Type="System.Drawing.Color" Scope="User">
-      <Value Profile="(Default)" />
+      <Value Profile="(Default)">Segoe UI, 16.2pt</Value>
     </Setting>
   </Settings>
 </SettingsFile>
