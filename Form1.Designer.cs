@@ -132,7 +132,6 @@
             editToolStripMenuItem.Padding = new Padding(10, 4, 10, 4);
             editToolStripMenuItem.Size = new Size(63, 35);
             editToolStripMenuItem.Text = "Edit";
-            editToolStripMenuItem.DropDownOpening += editToolStripMenuItem_DropDownOpening;
             // 
             // changeFontToolStripMenuItem
             // 

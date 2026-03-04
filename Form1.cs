@@ -182,7 +182,7 @@ namespace NotepadApp
             tabWidth = fontSize.Width;
             tabHeight = fontSize.Height;
 
-            combo.Owner.Hide();
+            combo.Owner?.Hide();
 
             MIN_CHARACTERS_FOR_TAB = (int)combo.SelectedItem;
             Properties.Settings.Default.MIN_CHARACTERS = MIN_CHARACTERS_FOR_TAB;
@@ -901,8 +901,7 @@ namespace NotepadApp
 
             foreach (TabPage tab in tabControl1.TabPages)
             {
-                Panel container = tab.Controls[0] as Panel;
-                Panel linePanel = tab.Controls[1] as Panel;
+                Panel? linePanel = tab.Controls[1] as Panel;
 
                 if (linePanel != null)
                 {
