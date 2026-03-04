@@ -118,5 +118,17 @@ namespace NotepadApp.Properties {
                 this["ShowLineNumbers"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("7")]
+        public int MIN_CHARACTERS {
+            get {
+                return ((int)(this["MIN_CHARACTERS"]));
+            }
+            set {
+                this["MIN_CHARACTERS"] = value;
+            }
+        }
     }
 }
