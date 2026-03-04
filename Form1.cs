@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.Text;
+
 namespace NotepadApp
 {
     public partial class Form1 : Form
@@ -5,52 +8,92 @@ namespace NotepadApp
         private Font textBoxFont;
         private Font uiFont;
         private Font tabFont;
+
         private int tabWidth = 240;
-        private int tabHeight = 50;
+        private int tabHeight = 40;
+        private int MIN_CHARACTERS_FOR_TAB = 7;
+        private StringBuilder measurement_string = new StringBuilder();
+
         private Size lastWindowSize;
 
         private int hoverIndex = -1;
         private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>();
         // May add StringComparer.OrdinalIgnoreCase to make Text.txt and text.txt the same file
-        public Form1()
+        public Form1(string[] args)
         {
             InitializeComponent();
             tabControl1.TabPages.Clear();
 
+            string prevOpenFiles = Properties.Settings.Default.OpenFiles;
+
+            textBoxFont = Properties.Settings.Default.Font;
+            uiFont = Properties.Settings.Default.UIFont;
+            tabFont = Properties.Settings.Default.TabFont;
+
+            lastWindowSize = Properties.Settings.Default.LastWindowSize;
+            this.Size = lastWindowSize;
+
+            MIN_CHARACTERS_FOR_TAB = Properties.Settings.Default.MIN_CHARACTERS;
+            ToolStripLabel label = new ToolStripLabel("Tab Characters Length");
+            ToolStripComboBox comboBox = new ToolStripComboBox();
+            comboBox.AutoSize = true;
+            comboBox.Font = uiFont;
+            comboBox.FlatStyle = FlatStyle.Standard;
+            comboBox.DropDownHeight = 200;
+
+            for (int i = 1; i <= 25; i++)
+            {
+                comboBox.Items.Add(i);
+            }
+
+            comboBox.SelectedIndex = MIN_CHARACTERS_FOR_TAB - 1;
+            comboBox.SelectedIndexChanged += ComboBox_SelectedChanged;
+            editToolStripMenuItem.DropDownItems.Add(label);
+            editToolStripMenuItem.DropDownItems.Add(comboBox);
+
+            for (int i = 0; i < MIN_CHARACTERS_FOR_TAB; i++)
+            {
+                measurement_string.Append('M');
+            }
+            Size fontSize = TextRenderer.MeasureText(measurement_string.ToString(), tabFont);
+            tabWidth = fontSize.Width;
+            tabHeight = fontSize.Height;
+
+            bool showLineNumbers = Properties.Settings.Default.ShowLineNumbers;
             string tabAlignment = Properties.Settings.Default.Alignment;
+
 
             switch (tabAlignment)
             {
                 case "Top":
                     tabControl1.Alignment = TabAlignment.Top;
                     topToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(tabWidth, tabHeight);
                     break;
                 case "Left":
                     tabControl1.Alignment = TabAlignment.Left;
                     leftToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(tabHeight, tabWidth);
                     break;
                 case "Bottom":
                     tabControl1.Alignment = TabAlignment.Bottom;
                     bottomToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(tabWidth, tabHeight);
                     break;
                 case "Right":
                     tabControl1.Alignment = TabAlignment.Right;
                     rightToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(tabHeight, tabWidth);
                     break;
 
                 default:
                     tabControl1.Alignment = TabAlignment.Top;
                     topToolStripMenuItem.Checked = true;
-                    tabControl1.ItemSize = new Size(tabWidth, tabHeight);
                     break;
             }
 
+
+            showLineNumbersToolStripMenuItem.Checked = Properties.Settings.Default.ShowLineNumbers;
+
             // Shortcuts
             saveNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.S;
+            saveAsToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.S;
             openNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
             newNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.N;
 
@@ -74,15 +117,7 @@ namespace NotepadApp
                 editMenu.ShowCheckMargin = false;
             }
 
-            string prevOpenFiles = Properties.Settings.Default.OpenFiles;
-            textBoxFont = Properties.Settings.Default.Font;
-            uiFont = Properties.Settings.Default.UIFont;
-            tabFont = Properties.Settings.Default.TabFont;
 
-            lastWindowSize = Properties.Settings.Default.LastWindowSize;
-            this.Size = lastWindowSize;
-
-            bool showLineNumbers = Properties.Settings.Default.ShowLineNumbers;
 
             if (!string.IsNullOrEmpty(prevOpenFiles))
             {
@@ -101,6 +136,24 @@ namespace NotepadApp
                 createNewTab();
             }
 
+            if (args != null && args.Length > 0)
+            {
+                string filePath = args[0];
+                if (File.Exists(filePath))
+                {
+                    if (openedFiles.ContainsKey(filePath))
+                    {
+                        tabControl1.SelectedTab = openedFiles[filePath];
+                    }
+                    else
+                    {
+                        TabPage tab = createNewTab(filePath);
+                        openedFiles[filePath] = tab;
+                    }
+
+                }
+            }
+
             // Incase files stored in property setting were deleted 
             if (tabControl1.TabPages.Count == 0)
             {
@@ -110,6 +163,30 @@ namespace NotepadApp
             bool savedTheme = Properties.Settings.Default.isDarkMode;
             darkModeToolStripMenuItem.Checked = savedTheme;
             ApplyTheme(savedTheme);
+            ApplyFont();
+        }
+
+
+        private void ComboBox_SelectedChanged(object? sender, EventArgs e)
+        {
+            ToolStripComboBox? combo = sender as ToolStripComboBox;
+
+            if (combo == null || combo.SelectedItem == null) return;
+
+            measurement_string.Clear();
+            for (int i = 0; i < (int)combo.SelectedItem; i++)
+            {
+                measurement_string.Append('M');
+            }
+            Size fontSize = TextRenderer.MeasureText(measurement_string.ToString(), tabFont);
+            tabWidth = fontSize.Width;
+            tabHeight = fontSize.Height;
+
+            combo.Owner.Hide();
+
+            MIN_CHARACTERS_FOR_TAB = (int)combo.SelectedItem;
+            Properties.Settings.Default.MIN_CHARACTERS = MIN_CHARACTERS_FOR_TAB;
+
             ApplyFont();
         }
 
@@ -125,13 +202,46 @@ namespace NotepadApp
 
             rtb.BorderStyle = BorderStyle.None;
             rtb.Font = textBoxFont;
-            rtb.WordWrap = true;
+            rtb.WordWrap = false;
             rtb.AcceptsTab = true;
+            rtb.AllowDrop = true;
+            rtb.DragEnter += Form1_DragEnter;
+            rtb.DragDrop += Form1_DragDrop;
+            rtb.VScroll += Rtb_VScroll;
+            rtb.TextChanged += Rtb_TextChanged;
+            rtb.SizeChanged += Rtb_SizeChanged;
             bool darkMode = Properties.Settings.Default.isDarkMode;
 
             rtb.BackColor = darkMode ? Color.FromArgb(30, 30, 30) : Color.White;
             rtb.ForeColor = darkMode ? Color.White : Color.Black;
             return rtb;
+        }
+
+        private void Rtb_SizeChanged(object? sender, EventArgs e)
+        {
+            Panel? linePanel = GetLinePanel();
+            if (linePanel != null)
+            {
+                linePanel.Invalidate();
+            }
+        }
+
+        private void Rtb_TextChanged(object? sender, EventArgs e)
+        {
+            Panel? linePanel = GetLinePanel();
+            if (linePanel != null)
+            {
+                linePanel.Invalidate();
+            }
+        }
+
+        private void Rtb_VScroll(object? sender, EventArgs e)
+        {
+            Panel? linePanel = GetLinePanel();
+            if (linePanel != null)
+            {
+                linePanel.Invalidate();
+            }
         }
 
         TabPage createNewTab(string filePath = "")
@@ -140,18 +250,26 @@ namespace NotepadApp
             tab.Tag = filePath;
 
             bool darkMode = Properties.Settings.Default.isDarkMode;
+            bool showLineNumbers = Properties.Settings.Default.ShowLineNumbers;
 
             tab.BorderStyle = BorderStyle.None;
 
             Panel container = new Panel();
-
-            container.BorderStyle = BorderStyle.None;
             container.Dock = DockStyle.Fill;
+            container.BorderStyle = BorderStyle.None;
             container.BackColor = darkMode ? Color.Black : Color.White;
             container.Padding = new Padding(12);
 
-            RichTextBox editor = createNoteEditor();
+            Panel lineNumberPanel = new Panel();
+            lineNumberPanel.Paint += lineNumberPanel_Paint;
+            lineNumberPanel.Dock = DockStyle.Left;
+            lineNumberPanel.BorderStyle = BorderStyle.None;
+            lineNumberPanel.BackColor = darkMode ? Color.FromArgb(60, 60, 60) : Color.FromArgb(240, 240, 240);
+            lineNumberPanel.Visible = showLineNumbers;
+            lineNumberPanel.Width = 90 + (int)textBoxFont.Size;
+            lineNumberPanel.Padding = new Padding(2, 12, 2, 12);
 
+            RichTextBox editor = createNoteEditor();
 
             if (string.IsNullOrEmpty(filePath))
             {
@@ -165,19 +283,123 @@ namespace NotepadApp
                 }
                 else
                 {
+                    using (var reader = new StreamReader(filePath, Encoding.UTF8, true))
+                    {
+                        editor.Text = reader.ReadToEnd();
+                    }
                     editor.LoadFile(filePath, RichTextBoxStreamType.PlainText);
                 }
                 tab.Text = Path.GetFileNameWithoutExtension(filePath);
             }
 
             container.Controls.Add(editor);
+
             tab.Controls.Add(container);
+            tab.Controls.Add(lineNumberPanel);
 
             tabControl1.TabPages.Add(tab);
             tabControl1.SelectedTab = tab;
             return tab;
         }
 
+
+        private void lineNumberPanel_Paint(object sender, PaintEventArgs e)
+        {
+            RichTextBox? editor = GetCurrentEditor();
+            Panel? lineNumberPanel = GetLinePanel();
+
+            if (editor == null || lineNumberPanel == null || editor.Lines.Length == 0)
+            {
+                return;
+            }
+
+
+            Graphics g = e.Graphics;
+            g.Clear(lineNumberPanel.BackColor);
+
+
+            bool darkMode = Properties.Settings.Default.isDarkMode;
+            Brush brush = darkMode ? Brushes.WhiteSmoke : Brushes.Black;
+            Font font = editor.Font;
+            lineNumberPanel.Width = 90 + (int)font.Size;
+            StringFormat sf = new StringFormat
+            {
+                Alignment = StringAlignment.Far,      // right-aligned
+                LineAlignment = StringAlignment.Near, // top-aligned to match text
+                FormatFlags = StringFormatFlags.NoClip
+            };
+
+            //Get first visible character and line
+            Point clientTopLeft = new Point(0, 0);
+            int firstCharIndex = editor.GetCharIndexFromPosition(clientTopLeft);
+            int firstLine = editor.GetLineFromCharIndex(firstCharIndex);
+
+            // Get pixel Y of the first visible line
+            Point firstPos = editor.GetPositionFromCharIndex(firstCharIndex);
+            int currentY = firstPos.Y + 12; // 12 for Panel Padding
+
+            // Determine absolute line height by sampling two real lines
+            int lineHeight = GetActualLineHeight(editor, firstLine);
+
+            // If we couldn't sample (e.g. only 1 line), fallback to font height with small leading
+            if (lineHeight <= 0)
+            {
+                lineHeight = (int)Math.Ceiling(g.MeasureString("Mg", font).Height * 1.15f);
+            }
+
+            // Draw loop 
+            int visibleHeight = lineNumberPanel.ClientSize.Height;
+
+            for (int line = firstLine; line < editor.Lines.Length; line++)
+            {
+                // Stop if we've gone past the bottom of the panel
+                if (currentY > visibleHeight)
+                    break;
+
+                // Skip lines above the top
+                if (currentY + lineHeight < 0)
+                {
+                    currentY += lineHeight;
+                    continue;
+                }
+
+                string number = (line + 1).ToString();
+
+                // Rectangle positioned at currentY (absolute from panel top)
+                Rectangle rect = new Rectangle(
+                    0,
+                    currentY,
+                    lineNumberPanel.ClientSize.Width - 6,  // small right margin
+                    lineHeight
+                );
+
+                g.DrawString(number, font, brush, rect, sf);
+
+                currentY += lineHeight;
+            }
+
+        }
+
+
+        // Helper Function: Samples real rendered line height from two consecutive lines
+        private int GetActualLineHeight(RichTextBox rtb, int startLine)
+        {
+            if (rtb.Lines.Length < startLine + 2)
+                return 0;
+
+            int idx1 = rtb.GetFirstCharIndexFromLine(startLine);
+            int idx2 = rtb.GetFirstCharIndexFromLine(startLine + 1);
+
+            if (idx2 <= idx1)
+                return 0;
+
+            Point pos1 = rtb.GetPositionFromCharIndex(idx1);
+            Point pos2 = rtb.GetPositionFromCharIndex(idx2);
+
+            int height = pos2.Y - pos1.Y;
+
+            return height > 4 ? height : 0;
+        }
 
         private void openNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -218,6 +440,25 @@ namespace NotepadApp
                     {
                         if (inner is RichTextBox rtb)
                             return rtb;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private Panel? GetLinePanel()
+        {
+            if (tabControl1.SelectedTab == null)
+                return null;
+
+            foreach (Control ctrl in tabControl1.SelectedTab.Controls)
+            {
+                if (ctrl is Panel panel)
+                {
+                    if (panel.Controls.Count == 0)
+                    {
+                        return panel;
                     }
                 }
             }
@@ -273,7 +514,7 @@ namespace NotepadApp
             }
             else
             {
-                rtb.SaveFile(filePath, RichTextBoxStreamType.PlainText);
+                File.WriteAllText(filePath, rtb.Text, Encoding.UTF8);
             }
 
             tab.Text = Path.GetFileNameWithoutExtension(filePath);
@@ -300,17 +541,26 @@ namespace NotepadApp
             Color foreColor = darkMode ? Color.White : Color.Black;
             Color menuBack = darkMode ? Color.FromArgb(45, 45, 45) : Color.White;
             Color menuFore = darkMode ? Color.White : Color.Black;
+            Color lineNumberPanel = darkMode ? Color.FromArgb(60, 60, 60) : Color.FromArgb(240, 240, 240);
+
 
             ProfessionalColorTable colorTable = new MenuColorTable(darkMode);
             menuStrip1.Renderer = new DarkModeRenderer(colorTable, menuFore);
-
             menuStrip1.BackColor = menuBack;
             menuStrip1.ForeColor = menuFore;
 
-            foreach (ToolStripItem item in menuStrip1.Items)
+            foreach (ToolStripMenuItem item in menuStrip1.Items)
             {
                 item.BackColor = menuBack;
                 item.ForeColor = menuFore;
+                foreach (ToolStripItem menus in item.DropDownItems)
+                {
+                    if (menus is ToolStripComboBox box)
+                    {
+                        box.BackColor = backColor;
+                        box.ForeColor = foreColor;
+                    }
+                }
             }
 
 
@@ -320,14 +570,20 @@ namespace NotepadApp
                 {
                     if (ctrl is Panel panel)
                     {
-
-                        panel.BackColor = backColor;
-                        foreach (Control control in panel.Controls)
+                        if (panel.Controls.Count == 0)
                         {
-                            if (control is RichTextBox rtb)
+                            panel.BackColor = lineNumberPanel;
+                        }
+                        else
+                        {
+                            panel.BackColor = backColor;
+                            foreach (Control control in panel.Controls)
                             {
-                                rtb.BackColor = backColor;
-                                rtb.ForeColor = foreColor;
+                                if (control is RichTextBox rtb)
+                                {
+                                    rtb.BackColor = backColor;
+                                    rtb.ForeColor = foreColor;
+                                }
                             }
                         }
                     }
@@ -459,36 +715,36 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Bottom;
-            tabControl1.ItemSize = new Size(tabWidth, tabHeight);
             Properties.Settings.Default.Alignment = "Bottom";
             Properties.Settings.Default.Save();
+            updateTabSize();
         }
 
         private void topToolStripMenuItem_Click(object sender, EventArgs e)
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Top;
-            tabControl1.ItemSize = new Size(tabWidth, tabHeight);
             Properties.Settings.Default.Alignment = "Top";
             Properties.Settings.Default.Save();
+            updateTabSize();
         }
 
         private void leftToolStripMenuItem_Click(object sender, EventArgs e)
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Left;
-            tabControl1.ItemSize = new Size(tabHeight, tabWidth);
             Properties.Settings.Default.Alignment = "Left";
             Properties.Settings.Default.Save();
+            updateTabSize();
         }
 
         private void rightToolStripMenuItem_Click(object sender, EventArgs e)
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Right;
-            tabControl1.ItemSize = new Size(tabHeight, tabWidth);
             Properties.Settings.Default.Alignment = "Right";
             Properties.Settings.Default.Save();
+            updateTabSize();
         }
 
 
@@ -567,7 +823,14 @@ namespace NotepadApp
             foreach (ToolStripMenuItem menuItem in menuStrip1.Items)
             {
                 menuItem.Font = uiFont;
+
+                foreach (ToolStripItem subMenu in menuItem.DropDownItems)
+                {
+                    subMenu.Font = uiFont;
+                }
             }
+
+            updateTabSize();
 
             tabControl1.Font = uiFont;
 
@@ -605,8 +868,6 @@ namespace NotepadApp
                 return;
             }
 
-
-
             uiFont = newFont;
             Properties.Settings.Default.UIFont = newFont;
             Properties.Settings.Default.Save();
@@ -628,8 +889,6 @@ namespace NotepadApp
                 return;
             }
 
-
-
             tabFont = newFont;
             Properties.Settings.Default.TabFont = newFont;
             Properties.Settings.Default.Save();
@@ -638,7 +897,132 @@ namespace NotepadApp
 
         private void showLineNumbersToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            Properties.Settings.Default.ShowLineNumbers = showLineNumbersToolStripMenuItem.Checked;
 
+            foreach (TabPage tab in tabControl1.TabPages)
+            {
+                Panel container = tab.Controls[0] as Panel;
+                Panel linePanel = tab.Controls[1] as Panel;
+
+                if (linePanel != null)
+                {
+                    linePanel.Visible = showLineNumbersToolStripMenuItem.Checked;
+                }
+            }
+
+            Properties.Settings.Default.Save();
+        }
+
+        private void saveAsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+            TabPage? tab = tabControl1.SelectedTab;
+            RichTextBox? rtb = GetCurrentEditor();
+
+            if (tab == null || rtb == null)
+            {
+                return;
+            }
+
+            string? filePath = tab.Tag as string;
+
+            if (filePath == null)
+            {
+                return;
+            }
+
+            // Prevents from saving empty files
+            if (rtb.Text.IsWhiteSpace())
+            {
+                return;
+            }
+
+            SaveFileDialog saveDialog = new SaveFileDialog();
+
+            saveDialog.Filter = "Text Files (*.txt)|*.txt|Rich Text Files (*.rtf)|*.rtf";
+
+            if (saveDialog.ShowDialog() == DialogResult.OK)
+            {
+                filePath = saveDialog.FileName;
+                tab.Tag = filePath;
+            }
+            else
+            {
+                return;
+            }
+
+            if (Path.GetExtension(filePath) == ".rtf")
+            {
+                rtb.SaveFile(filePath, RichTextBoxStreamType.RichText);
+            }
+            else
+            {
+                File.WriteAllText(filePath, rtb.Text, Encoding.UTF8);
+            }
+
+            tab.Text = Path.GetFileNameWithoutExtension(filePath);
+        }
+
+        private void toolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            tabControl1.TabPages.Clear();
+            Properties.Settings.Default.OpenFiles = "";
+            openedFiles.Clear();
+            Properties.Settings.Default.Save();
+            createNewTab();
+        }
+        private void Form1_DragDrop(object sender, DragEventArgs e)
+        {
+            if (e.Data == null)
+            {
+                return;
+            }
+            string[]? files = e.Data.GetData(DataFormats.FileDrop) as string[];
+            if (files != null && files.Length > 0)
+            {
+                if (Path.GetExtension(files[0]) == ".rtf" || Path.GetExtension(files[0]) == ".txt")
+                {
+
+                    if (!openedFiles.ContainsKey(files[0]))
+                    {
+                        TabPage tab = createNewTab(files[0]);
+                        openedFiles[files[0]] = tab;
+                    }
+                    else
+                    {
+                        tabControl1.SelectedTab = openedFiles[files[0]];
+                    }
+                }
+            }
+        }
+
+        private void Form1_DragEnter(object sender, DragEventArgs e)
+        {
+            if (e.Data != null && e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effect = DragDropEffects.Copy;
+            }
+        }
+
+        private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            RichTextBox? editor = GetCurrentEditor();
+            if (editor != null)
+            {
+                editor.ZoomFactor = 1;
+            }
+        }
+
+        private void updateTabSize()
+        {
+            if (tabControl1.Alignment == TabAlignment.Left || tabControl1.Alignment == TabAlignment.Right)
+            {
+                tabControl1.ItemSize = new Size(tabHeight + tabFont.Height, tabWidth + (int)tabFont.Size);
+            }
+            else
+            {
+                tabControl1.ItemSize = new Size(tabWidth + (int)tabFont.Size, tabHeight + tabFont.Height);
+            }
         }
     }
 }
