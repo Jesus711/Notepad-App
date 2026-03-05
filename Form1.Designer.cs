@@ -57,6 +57,7 @@
             tabPage2 = new TabPage();
             tabPage3 = new TabPage();
             tabPage4 = new TabPage();
+            wordWrapToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
@@ -136,28 +137,28 @@
             // changeFontToolStripMenuItem
             // 
             changeFontToolStripMenuItem.Name = "changeFontToolStripMenuItem";
-            changeFontToolStripMenuItem.Size = new Size(196, 28);
+            changeFontToolStripMenuItem.Size = new Size(224, 28);
             changeFontToolStripMenuItem.Text = "Text Box Font";
             changeFontToolStripMenuItem.Click += changeFontToolStripMenuItem_Click;
             // 
             // uIFontToolStripMenuItem
             // 
             uIFontToolStripMenuItem.Name = "uIFontToolStripMenuItem";
-            uIFontToolStripMenuItem.Size = new Size(196, 28);
+            uIFontToolStripMenuItem.Size = new Size(224, 28);
             uIFontToolStripMenuItem.Text = "UI Font";
             uIFontToolStripMenuItem.Click += uIFontToolStripMenuItem_Click;
             // 
             // tabFontToolStripMenuItem
             // 
             tabFontToolStripMenuItem.Name = "tabFontToolStripMenuItem";
-            tabFontToolStripMenuItem.Size = new Size(196, 28);
+            tabFontToolStripMenuItem.Size = new Size(224, 28);
             tabFontToolStripMenuItem.Text = "Tab Font";
             tabFontToolStripMenuItem.Click += tabFontToolStripMenuItem_Click;
             // 
             // viewToolStripMenuItem
             // 
             viewToolStripMenuItem.BackColor = Color.White;
-            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { darkModeToolStripMenuItem, tabAlignmentToolStripMenuItem, showLineNumbersToolStripMenuItem, resetZoomToolStripMenuItem });
+            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { darkModeToolStripMenuItem, tabAlignmentToolStripMenuItem, showLineNumbersToolStripMenuItem, resetZoomToolStripMenuItem, wordWrapToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             viewToolStripMenuItem.Padding = new Padding(10, 4, 10, 4);
             viewToolStripMenuItem.Size = new Size(70, 35);
@@ -320,6 +321,14 @@
             tabPage4.Text = "tabPage4";
             tabPage4.UseVisualStyleBackColor = true;
             // 
+            // wordWrapToolStripMenuItem
+            // 
+            wordWrapToolStripMenuItem.CheckOnClick = true;
+            wordWrapToolStripMenuItem.Name = "wordWrapToolStripMenuItem";
+            wordWrapToolStripMenuItem.Size = new Size(246, 28);
+            wordWrapToolStripMenuItem.Text = "Word Wrap";
+            wordWrapToolStripMenuItem.Click += wordWrapToolStripMenuItem_Click;
+            // 
             // Form1
             // 
             AllowDrop = true;
@@ -374,5 +383,6 @@
         private ToolStripMenuItem clearTabsMenuStripItem;
         private RichTextBox richTextBox1;
         private ToolStripMenuItem resetZoomToolStripMenuItem;
+        private ToolStripMenuItem wordWrapToolStripMenuItem;
     }
 }

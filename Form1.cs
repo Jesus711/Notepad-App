@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 
 namespace NotepadApp
@@ -160,6 +159,9 @@ namespace NotepadApp
                 createNewTab();
             }
 
+            bool enabledWordWrap = Properties.Settings.Default.EnableWordWrap;
+            wordWrapToolStripMenuItem.Checked = enabledWordWrap;
+
             bool savedTheme = Properties.Settings.Default.isDarkMode;
             darkModeToolStripMenuItem.Checked = savedTheme;
             ApplyTheme(savedTheme);
@@ -202,7 +204,9 @@ namespace NotepadApp
 
             rtb.BorderStyle = BorderStyle.None;
             rtb.Font = textBoxFont;
-            rtb.WordWrap = false;
+
+            bool enableWordWrap = Properties.Settings.Default.EnableWordWrap;
+            rtb.WordWrap = enableWordWrap;
             rtb.AcceptsTab = true;
             rtb.AllowDrop = true;
             rtb.DragEnter += Form1_DragEnter;
@@ -210,11 +214,20 @@ namespace NotepadApp
             rtb.VScroll += Rtb_VScroll;
             rtb.TextChanged += Rtb_TextChanged;
             rtb.SizeChanged += Rtb_SizeChanged;
+
+            rtb.ContextMenuStrip = buildContextMenu();
+
             bool darkMode = Properties.Settings.Default.isDarkMode;
 
             rtb.BackColor = darkMode ? Color.FromArgb(30, 30, 30) : Color.White;
             rtb.ForeColor = darkMode ? Color.White : Color.Black;
             return rtb;
+        }
+
+        private ContextMenuStrip buildContextMenu()
+        {
+            ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
+            return contextMenuStrip;
         }
 
         private void Rtb_SizeChanged(object? sender, EventArgs e)
@@ -257,7 +270,7 @@ namespace NotepadApp
             Panel container = new Panel();
             container.Dock = DockStyle.Fill;
             container.BorderStyle = BorderStyle.None;
-            container.BackColor = darkMode ? Color.Black : Color.White;
+            container.BackColor = darkMode ? Color.FromArgb(30, 30, 30) : Color.White;
             container.Padding = new Padding(12);
 
             Panel lineNumberPanel = new Panel();
@@ -1022,6 +1035,37 @@ namespace NotepadApp
             {
                 tabControl1.ItemSize = new Size(tabWidth + (int)tabFont.Size, tabHeight + tabFont.Height);
             }
+        }
+
+        private void wordWrapToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var settings = Properties.Settings.Default;
+            if (wordWrapToolStripMenuItem.Checked && !settings.HideWordWrapWarning)
+            {
+                WarningForm warning = new WarningForm();
+                if (warning.ShowDialog() == DialogResult.OK)
+                {
+                    settings.HideWordWrapWarning = warning.hideMessageCheck;
+                    settings.Save();
+                }
+            }
+
+
+            foreach(TabPage page in tabControl1.TabPages)
+            {
+                foreach(Panel panel in page.Controls)
+                {
+                    foreach(Control ctrl in panel.Controls)
+                    {
+                        if (ctrl is RichTextBox rtb)
+                        {
+                            rtb.WordWrap = wordWrapToolStripMenuItem.Checked;
+                        }
+                    }
+                }
+            }
+            Properties.Settings.Default.EnableWordWrap = wordWrapToolStripMenuItem.Checked;
+            Properties.Settings.Default.Save();
         }
     }
 }
