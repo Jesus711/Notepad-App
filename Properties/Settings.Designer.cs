@@ -130,5 +130,29 @@ namespace NotepadApp.Properties {
                 this["MIN_CHARACTERS"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool EnableWordWrap {
+            get {
+                return ((bool)(this["EnableWordWrap"]));
+            }
+            set {
+                this["EnableWordWrap"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool HideWordWrapWarning {
+            get {
+                return ((bool)(this["HideWordWrapWarning"]));
+            }
+            set {
+                this["HideWordWrapWarning"] = value;
+            }
+        }
     }
 }
