@@ -29,8 +29,13 @@ namespace NotepadApp
             uiFont = Properties.Settings.Default.UIFont;
             tabFont = Properties.Settings.Default.TabFont;
 
+            this.StartPosition = FormStartPosition.Manual;
+
             lastWindowSize = Properties.Settings.Default.LastWindowSize;
             this.Size = lastWindowSize;
+
+            this.WindowState = (FormWindowState)Properties.Settings.Default.lastWindowState;
+            this.Location = Properties.Settings.Default.lastLocation;
 
             MIN_CHARACTERS_FOR_TAB = Properties.Settings.Default.MIN_CHARACTERS;
             ToolStripLabel label = new ToolStripLabel("Tab Characters Length");
@@ -622,8 +627,22 @@ namespace NotepadApp
 
 
             Properties.Settings.Default.OpenFiles = string.Join("|", paths);
-            Size window = this.Size;
-            Properties.Settings.Default.LastWindowSize = window;
+
+
+            if (this.WindowState == FormWindowState.Normal) {
+                Properties.Settings.Default.LastWindowSize = this.Size;
+                Properties.Settings.Default.lastLocation = this.Location;
+
+            }
+            else
+            {
+                Properties.Settings.Default.lastLocation = this.RestoreBounds.Location;
+                Properties.Settings.Default.LastWindowSize = this.RestoreBounds.Size;
+            }
+
+            Properties.Settings.Default.lastWindowState = (int)this.WindowState;
+
+
             Properties.Settings.Default.Save();
         }
 

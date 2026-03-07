@@ -154,5 +154,29 @@ namespace NotepadApp.Properties {
                 this["HideWordWrapWarning"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0, 0")]
+        public global::System.Drawing.Point lastLocation {
+            get {
+                return ((global::System.Drawing.Point)(this["lastLocation"]));
+            }
+            set {
+                this["lastLocation"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int lastWindowState {
+            get {
+                return ((int)(this["lastWindowState"]));
+            }
+            set {
+                this["lastWindowState"] = value;
+            }
+        }
     }
 }
