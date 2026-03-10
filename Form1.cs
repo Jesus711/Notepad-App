@@ -187,8 +187,20 @@ namespace NotepadApp
 
             if (combo == null || combo.SelectedItem == null) return;
 
+            updateMeasurementString((int)combo.SelectedItem);
+
+            combo.Owner?.Hide();
+
+            ApplyFont();
+        }
+
+        private void updateMeasurementString(int char_length)
+        {
             measurement_string.Clear();
-            for (int i = 0; i < (int)combo.SelectedItem; i++)
+
+            int length = char_length != 0 ? char_length : MIN_CHARACTERS_FOR_TAB;
+
+            for (int i = 0; i < length; i++)
             {
                 measurement_string.Append('M');
             }
@@ -196,13 +208,12 @@ namespace NotepadApp
             tabWidth = fontSize.Width;
             tabHeight = fontSize.Height;
 
-            combo.Owner?.Hide();
+            MIN_CHARACTERS_FOR_TAB = length;
+            Properties.Settings.Default.MIN_CHARACTERS = length;
+            Properties.Settings.Default.Save();
 
-            MIN_CHARACTERS_FOR_TAB = (int)combo.SelectedItem;
-            Properties.Settings.Default.MIN_CHARACTERS = MIN_CHARACTERS_FOR_TAB;
-
-            ApplyFont();
         }
+
 
         private void newNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -1061,6 +1072,7 @@ namespace NotepadApp
                 }
             }
 
+            updateMeasurementString(0);
             updateTabSize();
 
             tabControl1.Font = uiFont;
