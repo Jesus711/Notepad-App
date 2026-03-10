@@ -1,4 +1,5 @@
 using System.Text;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace NotepadApp
 {
@@ -17,6 +18,9 @@ namespace NotepadApp
 
         private int hoverIndex = -1;
         private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>();
+        private Dictionary<TabPage, int> fileStates = new Dictionary<TabPage, int>();
+        private Dictionary<TabPage, bool> modified = new Dictionary<TabPage, bool>();
+
         // May add StringComparer.OrdinalIgnoreCase to make Text.txt and text.txt the same file
         public Form1(string[] args)
         {
@@ -131,7 +135,10 @@ namespace NotepadApp
                     if (File.Exists(file))
                     {
                         TabPage tab = createNewTab(file);
+                        RichTextBox editor = GetCurrentEditor();
                         openedFiles[file] = tab;
+                        fileStates[tab] = editor != null && editor.Rtf != null ? editor.Rtf.GetHashCode() : -1;
+                        modified[tab] = false;
                     }
                 }
             }
@@ -199,7 +206,10 @@ namespace NotepadApp
 
         private void newNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            createNewTab();
+            TabPage tab = createNewTab();
+            RichTextBox rtb = GetCurrentEditor();
+            fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
+            modified[tab] = false;
         }
 
         RichTextBox createNoteEditor()
@@ -232,7 +242,156 @@ namespace NotepadApp
         private ContextMenuStrip buildContextMenu()
         {
             ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
+
+            ToolStripMenuItem undo = new ToolStripMenuItem("Undo");
+            undo.Click += Undo_Click;
+
+            ToolStripMenuItem redo = new ToolStripMenuItem("Redo");
+            redo.Click += Redo_Click;
+
+            ToolStripMenuItem copy = new ToolStripMenuItem("Copy");
+            copy.Click += Copy_Click;
+            copy.ShortcutKeys = Keys.Control | Keys.C;
+            copy.ShowShortcutKeys = true;
+
+            ToolStripMenuItem paste = new ToolStripMenuItem("Paste");
+            paste.Click += Paste_Click;
+            paste.ShortcutKeys = Keys.Control | Keys.V;
+            paste.ShowShortcutKeys = true;
+
+            ToolStripMenuItem cut = new ToolStripMenuItem("Cut");
+            cut.Click += Cut_Click;
+            cut.ShortcutKeys = Keys.Control | Keys.X;
+            cut.ShowShortcutKeys = true;
+
+            ToolStripMenuItem bold = new ToolStripMenuItem("Bold");
+            bold.Click += Bold_Click;
+            bold.ShortcutKeys = Keys.Control | Keys.B;
+
+            ToolStripMenuItem italic = new ToolStripMenuItem("Italic");
+            italic.Click += Italic_Click;
+            italic.ShortcutKeys = Keys.Control | Keys.I;
+
+            ToolStripMenuItem underline = new ToolStripMenuItem("Underline");
+            underline.Click += Underline_Click;
+            underline.ShortcutKeys = Keys.Control | Keys.U;
+
+            ToolStripMenuItem bulletPoint = new ToolStripMenuItem("Toggle Bullet Point");
+            bulletPoint.Click += BulletPoint_Click;
+
+
+            contextMenuStrip.Items.Add(undo);
+            contextMenuStrip.Items.Add(redo);
+
+            contextMenuStrip.Items.Add(cut);
+            contextMenuStrip.Items.Add(copy);
+            contextMenuStrip.Items.Add(paste);
+
+            contextMenuStrip.Items.Add(bold);
+            contextMenuStrip.Items.Add(italic);
+            contextMenuStrip.Items.Add(underline);
+
+            contextMenuStrip.Items.Add(bulletPoint);
+
             return contextMenuStrip;
+        }
+
+        private void ToggleStyle(RichTextBox textBox, FontStyle style)
+        {
+            Font currentFont = textBox.SelectionFont;
+
+            if (currentFont == null) return;
+
+            FontStyle newStyle;
+
+            if (currentFont.Style.HasFlag(style))
+                newStyle = currentFont.Style & ~style;
+            else
+                newStyle = currentFont.Style | style;
+
+            textBox.SelectionFont =
+                new Font(currentFont, newStyle);
+        }
+
+        private void Underline_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                ToggleStyle(textBox, FontStyle.Underline);
+            }
+        }
+
+        private void Italic_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                ToggleStyle(textBox, FontStyle.Italic);
+
+            }
+        }
+
+        private void Bold_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                ToggleStyle(textBox, FontStyle.Bold);
+            }
+        }
+
+        private void BulletPoint_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                textBox.SelectionBullet = !textBox.SelectionBullet;
+            }
+        }
+
+        private void Redo_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                textBox.Redo();
+            }
+        }
+
+        private void Undo_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                textBox.Undo();
+            }
+        }
+
+        private void Cut_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                textBox.Cut();
+            }
+        }
+
+        private void Paste_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null)
+            {
+                textBox.Paste();
+            }
+        }
+
+        private void Copy_Click(object? sender, EventArgs e)
+        {
+            RichTextBox textBox = GetCurrentEditor();
+            if (textBox != null) {
+                textBox.Copy();
+            }
         }
 
         private void Rtb_SizeChanged(object? sender, EventArgs e)
@@ -251,6 +410,14 @@ namespace NotepadApp
             {
                 linePanel.Invalidate();
             }
+
+            TabPage current = tabControl1.SelectedTab;
+            if (current != null && !modified[current]) {
+                current.Text += "*";
+                modified[current] = true;
+            }
+
+
         }
 
         private void Rtb_VScroll(object? sender, EventArgs e)
@@ -297,8 +464,7 @@ namespace NotepadApp
             {
                 if (Path.GetExtension(filePath) == ".rtf")
                 {
-                    editor.LoadFile(filePath, RichTextBoxStreamType.RichText);
-                }
+                    editor.LoadFile(filePath, RichTextBoxStreamType.RichText);                }
                 else
                 {
                     using (var reader = new StreamReader(filePath, Encoding.UTF8, true))
@@ -439,7 +605,18 @@ namespace NotepadApp
                 else
                 {
                     TabPage tab = createNewTab(filePath);
+                    RichTextBox rtb = GetCurrentEditor();
                     openedFiles[filePath] = tab;
+                    modified[tab] = false;
+                    if (Path.GetExtension(filePath) == ".rtf")
+                    {
+                        fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
+
+                    }
+                    else
+                    {
+                        fileStates[tab] = rtb != null ? rtb.Text.GetHashCode() : -1;
+                    }
                 }
             }
         }
@@ -529,12 +706,15 @@ namespace NotepadApp
             if (Path.GetExtension(filePath) == ".rtf")
             {
                 rtb.SaveFile(filePath, RichTextBoxStreamType.RichText);
+                fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
             }
             else
             {
                 File.WriteAllText(filePath, rtb.Text, Encoding.UTF8);
+                fileStates[tab] = rtb.Text.GetHashCode();
             }
 
+            modified[tab] = false;
             tab.Text = Path.GetFileNameWithoutExtension(filePath);
         }
 
@@ -615,15 +795,34 @@ namespace NotepadApp
 
             List<string> paths = new List<string>();
 
+            bool notifySaveChanges = false;
+
             foreach (TabPage tab in tabControl1.TabPages)
             {
                 string? path = tab.Tag as string;
+
+
+                if (!notifySaveChanges)
+                {
+                    notifySaveChanges = modified[tab];
+                }
 
                 if (!string.IsNullOrEmpty(path))
                 {
                     paths.Add(path);
                 }
             }
+
+            if (notifySaveChanges)
+            {
+                DialogResult result = MessageBox.Show("Closing the application will cause for all unsaved changes to be lost. Do you still want to close the app?",
+                "Unsaved Changes", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (result == DialogResult.No) {
+                    e.Cancel = true;
+                    return;
+                }
+            }
+
 
 
             Properties.Settings.Default.OpenFiles = string.Join("|", paths);
@@ -985,12 +1184,15 @@ namespace NotepadApp
             if (Path.GetExtension(filePath) == ".rtf")
             {
                 rtb.SaveFile(filePath, RichTextBoxStreamType.RichText);
+                fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
             }
             else
             {
                 File.WriteAllText(filePath, rtb.Text, Encoding.UTF8);
+                fileStates[tab] = rtb.Text.GetHashCode();
             }
 
+            modified[tab] = false;
             tab.Text = Path.GetFileNameWithoutExtension(filePath);
         }
 
@@ -1017,7 +1219,10 @@ namespace NotepadApp
                     if (!openedFiles.ContainsKey(files[0]))
                     {
                         TabPage tab = createNewTab(files[0]);
+                        RichTextBox rtb = GetCurrentEditor();
                         openedFiles[files[0]] = tab;
+                        fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
+                        modified[tab] = false;
                     }
                     else
                     {
