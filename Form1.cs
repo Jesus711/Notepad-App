@@ -135,7 +135,7 @@ namespace NotepadApp
                     if (File.Exists(file))
                     {
                         TabPage tab = createNewTab(file);
-                        RichTextBox editor = GetCurrentEditor();
+                        RichTextBox? editor = GetCurrentEditor();
                         openedFiles[file] = tab;
                         fileStates[tab] = editor != null && editor.Rtf != null ? editor.Rtf.GetHashCode() : -1;
                         modified[tab] = false;
@@ -144,7 +144,10 @@ namespace NotepadApp
             }
             else
             {
-                createNewTab();
+                TabPage tab = createNewTab();
+                RichTextBox? editor = GetCurrentEditor();
+                fileStates[tab] = editor != null && editor.Rtf != null ? editor.Rtf.GetHashCode() : -1;
+                modified[tab] = false;
             }
 
             if (args != null && args.Length > 0)
@@ -218,7 +221,7 @@ namespace NotepadApp
         private void newNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
             TabPage tab = createNewTab();
-            RichTextBox rtb = GetCurrentEditor();
+            RichTextBox? rtb = GetCurrentEditor();
             fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
             modified[tab] = false;
         }
@@ -326,7 +329,7 @@ namespace NotepadApp
 
         private void Underline_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 ToggleStyle(textBox, FontStyle.Underline);
@@ -335,7 +338,7 @@ namespace NotepadApp
 
         private void Italic_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 ToggleStyle(textBox, FontStyle.Italic);
@@ -345,7 +348,7 @@ namespace NotepadApp
 
         private void Bold_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 ToggleStyle(textBox, FontStyle.Bold);
@@ -354,7 +357,7 @@ namespace NotepadApp
 
         private void BulletPoint_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 textBox.SelectionBullet = !textBox.SelectionBullet;
@@ -363,7 +366,7 @@ namespace NotepadApp
 
         private void Redo_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 textBox.Redo();
@@ -372,7 +375,7 @@ namespace NotepadApp
 
         private void Undo_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 textBox.Undo();
@@ -381,7 +384,7 @@ namespace NotepadApp
 
         private void Cut_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 textBox.Cut();
@@ -390,7 +393,7 @@ namespace NotepadApp
 
         private void Paste_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null)
             {
                 textBox.Paste();
@@ -399,7 +402,7 @@ namespace NotepadApp
 
         private void Copy_Click(object? sender, EventArgs e)
         {
-            RichTextBox textBox = GetCurrentEditor();
+            RichTextBox? textBox = GetCurrentEditor();
             if (textBox != null) {
                 textBox.Copy();
             }
@@ -422,7 +425,7 @@ namespace NotepadApp
                 linePanel.Invalidate();
             }
 
-            TabPage current = tabControl1.SelectedTab;
+            TabPage? current = tabControl1.SelectedTab;
             if (current != null && !modified[current]) {
                 current.Text += "*";
                 modified[current] = true;
@@ -616,7 +619,7 @@ namespace NotepadApp
                 else
                 {
                     TabPage tab = createNewTab(filePath);
-                    RichTextBox rtb = GetCurrentEditor();
+                    RichTextBox? rtb = GetCurrentEditor();
                     openedFiles[filePath] = tab;
                     modified[tab] = false;
                     if (Path.GetExtension(filePath) == ".rtf")
@@ -1210,11 +1213,23 @@ namespace NotepadApp
 
         private void toolStripMenuItem1_Click(object sender, EventArgs e)
         {
+            DialogResult result = MessageBox.Show("Are you sure you want to close all existing tabs? All unsaved changes will be lost.", "Warning", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+            
             tabControl1.TabPages.Clear();
+            fileStates.Clear();
+            modified.Clear();
             Properties.Settings.Default.OpenFiles = "";
             openedFiles.Clear();
             Properties.Settings.Default.Save();
-            createNewTab();
+            TabPage untitledTab = createNewTab();
+            RichTextBox? rtb = GetCurrentEditor();
+            fileStates[untitledTab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
+            modified[untitledTab] = false;
+
         }
         private void Form1_DragDrop(object sender, DragEventArgs e)
         {
@@ -1231,7 +1246,7 @@ namespace NotepadApp
                     if (!openedFiles.ContainsKey(files[0]))
                     {
                         TabPage tab = createNewTab(files[0]);
-                        RichTextBox rtb = GetCurrentEditor();
+                        RichTextBox? rtb = GetCurrentEditor();
                         openedFiles[files[0]] = tab;
                         fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
                         modified[tab] = false;

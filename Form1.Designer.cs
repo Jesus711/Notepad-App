@@ -49,6 +49,7 @@
             rightToolStripMenuItem = new ToolStripMenuItem();
             showLineNumbersToolStripMenuItem = new ToolStripMenuItem();
             resetZoomToolStripMenuItem = new ToolStripMenuItem();
+            wordWrapToolStripMenuItem = new ToolStripMenuItem();
             clearTabsMenuStripItem = new ToolStripMenuItem();
             tabControl1 = new TabControl();
             tabPage1 = new TabPage();
@@ -57,7 +58,6 @@
             tabPage2 = new TabPage();
             tabPage3 = new TabPage();
             tabPage4 = new TabPage();
-            wordWrapToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
@@ -137,21 +137,21 @@
             // changeFontToolStripMenuItem
             // 
             changeFontToolStripMenuItem.Name = "changeFontToolStripMenuItem";
-            changeFontToolStripMenuItem.Size = new Size(224, 28);
+            changeFontToolStripMenuItem.Size = new Size(196, 28);
             changeFontToolStripMenuItem.Text = "Text Box Font";
             changeFontToolStripMenuItem.Click += changeFontToolStripMenuItem_Click;
             // 
             // uIFontToolStripMenuItem
             // 
             uIFontToolStripMenuItem.Name = "uIFontToolStripMenuItem";
-            uIFontToolStripMenuItem.Size = new Size(224, 28);
+            uIFontToolStripMenuItem.Size = new Size(196, 28);
             uIFontToolStripMenuItem.Text = "UI Font";
             uIFontToolStripMenuItem.Click += uIFontToolStripMenuItem_Click;
             // 
             // tabFontToolStripMenuItem
             // 
             tabFontToolStripMenuItem.Name = "tabFontToolStripMenuItem";
-            tabFontToolStripMenuItem.Size = new Size(224, 28);
+            tabFontToolStripMenuItem.Size = new Size(196, 28);
             tabFontToolStripMenuItem.Text = "Tab Font";
             tabFontToolStripMenuItem.Click += tabFontToolStripMenuItem_Click;
             // 
@@ -226,12 +226,20 @@
             resetZoomToolStripMenuItem.Text = "Reset Zoom";
             resetZoomToolStripMenuItem.Click += resetZoomToolStripMenuItem_Click;
             // 
+            // wordWrapToolStripMenuItem
+            // 
+            wordWrapToolStripMenuItem.CheckOnClick = true;
+            wordWrapToolStripMenuItem.Name = "wordWrapToolStripMenuItem";
+            wordWrapToolStripMenuItem.Size = new Size(246, 28);
+            wordWrapToolStripMenuItem.Text = "Word Wrap";
+            wordWrapToolStripMenuItem.Click += wordWrapToolStripMenuItem_Click;
+            // 
             // clearTabsMenuStripItem
             // 
             clearTabsMenuStripItem.Alignment = ToolStripItemAlignment.Right;
             clearTabsMenuStripItem.Name = "clearTabsMenuStripItem";
-            clearTabsMenuStripItem.Size = new Size(101, 35);
-            clearTabsMenuStripItem.Text = "Clear Tabs";
+            clearTabsMenuStripItem.Size = new Size(103, 35);
+            clearTabsMenuStripItem.Text = "Close Tabs";
             clearTabsMenuStripItem.ToolTipText = "Closes all opened files and clears last opened state";
             clearTabsMenuStripItem.Click += toolStripMenuItem1_Click;
             // 
@@ -320,14 +328,6 @@
             tabPage4.TabIndex = 3;
             tabPage4.Text = "tabPage4";
             tabPage4.UseVisualStyleBackColor = true;
-            // 
-            // wordWrapToolStripMenuItem
-            // 
-            wordWrapToolStripMenuItem.CheckOnClick = true;
-            wordWrapToolStripMenuItem.Name = "wordWrapToolStripMenuItem";
-            wordWrapToolStripMenuItem.Size = new Size(246, 28);
-            wordWrapToolStripMenuItem.Text = "Word Wrap";
-            wordWrapToolStripMenuItem.Click += wordWrapToolStripMenuItem_Click;
             // 
             // Form1
             // 
