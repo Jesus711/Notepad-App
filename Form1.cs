@@ -1,5 +1,4 @@
 using System.Text;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace NotepadApp
 {
@@ -42,7 +41,7 @@ namespace NotepadApp
             this.Location = Properties.Settings.Default.lastLocation;
 
             MIN_CHARACTERS_FOR_TAB = Properties.Settings.Default.MIN_CHARACTERS;
-            ToolStripLabel label = new ToolStripLabel("Tab Characters Length");
+            ToolStripLabel label = new ToolStripLabel("Tab Title Length");
             ToolStripComboBox comboBox = new ToolStripComboBox();
             comboBox.AutoSize = true;
             comboBox.Font = uiFont;
@@ -59,13 +58,7 @@ namespace NotepadApp
             editToolStripMenuItem.DropDownItems.Add(label);
             editToolStripMenuItem.DropDownItems.Add(comboBox);
 
-            for (int i = 0; i < MIN_CHARACTERS_FOR_TAB; i++)
-            {
-                measurement_string.Append('M');
-            }
-            Size fontSize = TextRenderer.MeasureText(measurement_string.ToString(), tabFont);
-            tabWidth = fontSize.Width;
-            tabHeight = fontSize.Height;
+            updateMeasurementString(0);
 
             bool showLineNumbers = Properties.Settings.Default.ShowLineNumbers;
             string tabAlignment = Properties.Settings.Default.Alignment;
@@ -202,11 +195,16 @@ namespace NotepadApp
             measurement_string.Clear();
 
             int length = char_length != 0 ? char_length : MIN_CHARACTERS_FOR_TAB;
+            length += 1; // For Padding and Modified Indicator Space
 
             for (int i = 0; i < length; i++)
             {
                 measurement_string.Append('M');
             }
+
+            // Increase Size or add extra character space for modified Indicator
+            Font size = new Font(tabFont.FontFamily, tabFont.Size + 1, tabFont.Style);
+
             Size fontSize = TextRenderer.MeasureText(measurement_string.ToString(), tabFont);
             tabWidth = fontSize.Width;
             tabHeight = fontSize.Height;
@@ -256,22 +254,35 @@ namespace NotepadApp
         private ContextMenuStrip buildContextMenu()
         {
             ContextMenuStrip contextMenuStrip = new ContextMenuStrip();
+            contextMenuStrip.ShowCheckMargin = false;
+            contextMenuStrip.ShowImageMargin = false;
+            contextMenuStrip.AutoSize = true;
 
             ToolStripMenuItem undo = new ToolStripMenuItem("Undo");
             undo.Click += Undo_Click;
+            undo.ShortcutKeys = Keys.Control | Keys.Z;
+            undo.ShowShortcutKeys = true;
 
             ToolStripMenuItem redo = new ToolStripMenuItem("Redo");
             redo.Click += Redo_Click;
+            redo.ShortcutKeys = Keys.Control | Keys.R;
+            redo.ShowShortcutKeys = true;
+
 
             ToolStripMenuItem copy = new ToolStripMenuItem("Copy");
             copy.Click += Copy_Click;
             copy.ShortcutKeys = Keys.Control | Keys.C;
             copy.ShowShortcutKeys = true;
 
-            ToolStripMenuItem paste = new ToolStripMenuItem("Paste");
+            ToolStripMenuItem paste = new ToolStripMenuItem("Paste with Formatting");
             paste.Click += Paste_Click;
             paste.ShortcutKeys = Keys.Control | Keys.V;
             paste.ShowShortcutKeys = true;
+
+            ToolStripMenuItem pasteNoFormat = new ToolStripMenuItem("Paste without Formatting");
+            pasteNoFormat.Click += pasteWithoutFormat_Click;
+            pasteNoFormat.ShortcutKeys = Keys.Control | Keys.Shift | Keys.V;
+            pasteNoFormat.ShowShortcutKeys = true;
 
             ToolStripMenuItem cut = new ToolStripMenuItem("Cut");
             cut.Click += Cut_Click;
@@ -297,22 +308,43 @@ namespace NotepadApp
             contextMenuStrip.Items.Add(undo);
             contextMenuStrip.Items.Add(redo);
 
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
+
             contextMenuStrip.Items.Add(cut);
             contextMenuStrip.Items.Add(copy);
             contextMenuStrip.Items.Add(paste);
+            contextMenuStrip.Items.Add(pasteNoFormat);
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
 
             contextMenuStrip.Items.Add(bold);
             contextMenuStrip.Items.Add(italic);
             contextMenuStrip.Items.Add(underline);
+            contextMenuStrip.Items.Add(new ToolStripSeparator());
 
             contextMenuStrip.Items.Add(bulletPoint);
+
+            Font menuFont = new Font("Calibri", 14);
+            foreach (ToolStripItem item in contextMenuStrip.Items)
+            {
+                item.Font = menuFont;
+            }
 
             return contextMenuStrip;
         }
 
+        private void pasteWithoutFormat_Click(object? sender, EventArgs e)
+        {
+            RichTextBox? textBox = GetCurrentEditor();
+            DataFormats.Format format = DataFormats.GetFormat(DataFormats.Text);
+            if (textBox != null)
+            {
+                textBox.Paste(format);
+            }
+        }
+
         private void ToggleStyle(RichTextBox textBox, FontStyle style)
         {
-            Font currentFont = textBox.SelectionFont;
+            Font? currentFont = textBox.SelectionFont;
 
             if (currentFont == null) return;
 
@@ -427,7 +459,7 @@ namespace NotepadApp
 
             TabPage? current = tabControl1.SelectedTab;
             if (current != null && !modified[current]) {
-                current.Text += "*";
+                current.Text = "* " + current.Text;
                 modified[current] = true;
             }
 
@@ -893,9 +925,9 @@ namespace NotepadApp
             e.Graphics.FillRectangle(brush, tabRect);
 
             Rectangle textRect = new Rectangle(
-                tabRect.Left + 4,   // left padding
+                tabRect.Left + 3,   // left padding
                 tabRect.Top,
-                tabRect.Width - 32, // Close button
+                tabRect.Width - 30, // Right Padding & Close button Space
                 tabRect.Height
             );
 
@@ -906,13 +938,13 @@ namespace NotepadApp
                 tabFont,
                 textRect,
                 textColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
             );
 
             FontFamily fontFamily = new FontFamily("Arial");
             Font buttonFont = new Font(
                fontFamily,
-               22,
+               24,
                FontStyle.Bold,
                GraphicsUnit.Pixel);
 
@@ -922,8 +954,8 @@ namespace NotepadApp
                 Rectangle closeButton = new Rectangle(
                     tabRect.Right - 28,
                     tabRect.Top + 12,
-                    24,
-                    24
+                    26,
+                    26
                 );
 
                 e.Graphics.DrawString("X", buttonFont, brushColor, closeButton);
@@ -942,8 +974,8 @@ namespace NotepadApp
             Rectangle closeButton = new Rectangle(
                 tabRect.Right - 28,
                 tabRect.Top + 12,
-                20,
-                20
+                26,
+                26
             );
 
             if (closeButton.Contains(e.Location))
@@ -1075,7 +1107,6 @@ namespace NotepadApp
                 }
             }
 
-            updateMeasurementString(0);
             updateTabSize();
 
             tabControl1.Font = uiFont;

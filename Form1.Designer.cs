@@ -137,22 +137,22 @@
             // changeFontToolStripMenuItem
             // 
             changeFontToolStripMenuItem.Name = "changeFontToolStripMenuItem";
-            changeFontToolStripMenuItem.Size = new Size(196, 28);
+            changeFontToolStripMenuItem.Size = new Size(224, 28);
             changeFontToolStripMenuItem.Text = "Text Box Font";
             changeFontToolStripMenuItem.Click += changeFontToolStripMenuItem_Click;
             // 
             // uIFontToolStripMenuItem
             // 
             uIFontToolStripMenuItem.Name = "uIFontToolStripMenuItem";
-            uIFontToolStripMenuItem.Size = new Size(196, 28);
-            uIFontToolStripMenuItem.Text = "UI Font";
+            uIFontToolStripMenuItem.Size = new Size(224, 28);
+            uIFontToolStripMenuItem.Text = "Menu Font";
             uIFontToolStripMenuItem.Click += uIFontToolStripMenuItem_Click;
             // 
             // tabFontToolStripMenuItem
             // 
             tabFontToolStripMenuItem.Name = "tabFontToolStripMenuItem";
-            tabFontToolStripMenuItem.Size = new Size(196, 28);
-            tabFontToolStripMenuItem.Text = "Tab Font";
+            tabFontToolStripMenuItem.Size = new Size(224, 28);
+            tabFontToolStripMenuItem.Text = "Tab Title Font";
             tabFontToolStripMenuItem.Click += tabFontToolStripMenuItem_Click;
             // 
             // viewToolStripMenuItem
