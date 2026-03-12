@@ -517,7 +517,6 @@ namespace NotepadApp
                     {
                         editor.Text = reader.ReadToEnd();
                     }
-                    editor.LoadFile(filePath, RichTextBoxStreamType.PlainText);
                 }
                 tab.Text = Path.GetFileNameWithoutExtension(filePath);
             }
