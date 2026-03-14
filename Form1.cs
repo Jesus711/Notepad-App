@@ -128,25 +128,22 @@ namespace NotepadApp
                     if (File.Exists(file))
                     {
                         TabPage tab = createNewTab(file);
-                        RichTextBox? editor = GetCurrentEditor();
                         openedFiles[file] = tab;
-                        fileStates[tab] = editor != null && editor.Rtf != null ? editor.Rtf.GetHashCode() : -1;
-                        modified[tab] = false;
                     }
                 }
             }
             else
             {
                 TabPage tab = createNewTab();
-                RichTextBox? editor = GetCurrentEditor();
-                fileStates[tab] = editor != null && editor.Rtf != null ? editor.Rtf.GetHashCode() : -1;
-                modified[tab] = false;
             }
 
             if (args != null && args.Length > 0)
             {
                 string filePath = args[0];
-                if (File.Exists(filePath))
+                string extension = Path.GetExtension(filePath);
+                // If file trying to be opened using this app,
+                // Check if the extension is valid and able to be opened if not, return
+                if (File.Exists(filePath) && (extension == ".rtf" || extension == ".txt"))
                 {
                     if (openedFiles.ContainsKey(filePath))
                     {
@@ -157,7 +154,6 @@ namespace NotepadApp
                         TabPage tab = createNewTab(filePath);
                         openedFiles[filePath] = tab;
                     }
-
                 }
             }
 
@@ -219,9 +215,6 @@ namespace NotepadApp
         private void newNoteToolStripMenuItem_Click(object sender, EventArgs e)
         {
             TabPage tab = createNewTab();
-            RichTextBox? rtb = GetCurrentEditor();
-            fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
-            modified[tab] = false;
         }
 
         RichTextBox createNoteEditor()
@@ -480,6 +473,8 @@ namespace NotepadApp
             TabPage tab = new TabPage();
             tab.Tag = filePath;
 
+            modified[tab] = false;
+
             bool darkMode = Properties.Settings.Default.isDarkMode;
             bool showLineNumbers = Properties.Settings.Default.ShowLineNumbers;
 
@@ -510,13 +505,16 @@ namespace NotepadApp
             {
                 if (Path.GetExtension(filePath) == ".rtf")
                 {
-                    editor.LoadFile(filePath, RichTextBoxStreamType.RichText);                }
+                    editor.LoadFile(filePath, RichTextBoxStreamType.RichText);
+                    fileStates[tab] = editor.Rtf != null ? editor.Rtf.GetHashCode() : -1;
+                }
                 else
                 {
                     using (var reader = new StreamReader(filePath, Encoding.UTF8, true))
                     {
                         editor.Text = reader.ReadToEnd();
                     }
+                    fileStates[tab] = editor.Text.GetHashCode();
                 }
                 tab.Text = Path.GetFileNameWithoutExtension(filePath);
             }
@@ -650,18 +648,7 @@ namespace NotepadApp
                 else
                 {
                     TabPage tab = createNewTab(filePath);
-                    RichTextBox? rtb = GetCurrentEditor();
                     openedFiles[filePath] = tab;
-                    modified[tab] = false;
-                    if (Path.GetExtension(filePath) == ".rtf")
-                    {
-                        fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
-
-                    }
-                    else
-                    {
-                        fileStates[tab] = rtb != null ? rtb.Text.GetHashCode() : -1;
-                    }
                 }
             }
         }
@@ -725,7 +712,9 @@ namespace NotepadApp
             }
 
             // Prevents from saving empty files
-            if (rtb.Text.IsWhiteSpace())
+            // If the file empty and the page was not modified, return
+            // if file was modified and now empty, allow to save
+            if (!modified[tab] && rtb.Text.IsWhiteSpace())
             {
                 return;
             }
@@ -751,7 +740,7 @@ namespace NotepadApp
             if (Path.GetExtension(filePath) == ".rtf")
             {
                 rtb.SaveFile(filePath, RichTextBoxStreamType.RichText);
-                fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
+                fileStates[tab] = rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
             }
             else
             {
@@ -844,12 +833,33 @@ namespace NotepadApp
 
             foreach (TabPage tab in tabControl1.TabPages)
             {
+                tabControl1.SelectedTab = tab;
+                RichTextBox? editor = GetCurrentEditor();
+
                 string? path = tab.Tag as string;
+                string extension = "";
+                if (path != null)
+                {
+                    extension = Path.GetExtension(path);
+                }
 
 
                 if (!notifySaveChanges)
                 {
-                    notifySaveChanges = modified[tab];
+                    if (string.IsNullOrEmpty(extension))
+                    {
+                        notifySaveChanges = modified[tab];
+                    }
+                    // Check on Form Closing if any files were modified or has the same hashcode
+                    else if(extension == ".rtf" && editor != null && editor.Rtf != null)
+                    {
+                        notifySaveChanges = editor.Rtf.GetHashCode() == fileStates[tab];
+                    }
+                    else if (extension == ".txt" && editor != null)
+                    {
+                        notifySaveChanges = editor.Text.GetHashCode() == fileStates[tab];
+                    }
+                    
                 }
 
                 if (!string.IsNullOrEmpty(path))
@@ -1207,7 +1217,7 @@ namespace NotepadApp
             }
 
             // Prevents from saving empty files
-            if (rtb.Text.IsWhiteSpace())
+            if (!modified[tab] && rtb.Text.IsWhiteSpace())
             {
                 return;
             }
@@ -1229,7 +1239,7 @@ namespace NotepadApp
             if (Path.GetExtension(filePath) == ".rtf")
             {
                 rtb.SaveFile(filePath, RichTextBoxStreamType.RichText);
-                fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
+                fileStates[tab] = rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
             }
             else
             {
@@ -1250,16 +1260,12 @@ namespace NotepadApp
             }
             
             tabControl1.TabPages.Clear();
-            fileStates.Clear();
             modified.Clear();
+            fileStates.Clear();
             Properties.Settings.Default.OpenFiles = "";
             openedFiles.Clear();
             Properties.Settings.Default.Save();
-            TabPage untitledTab = createNewTab();
-            RichTextBox? rtb = GetCurrentEditor();
-            fileStates[untitledTab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
-            modified[untitledTab] = false;
-
+            createNewTab();
         }
         private void Form1_DragDrop(object sender, DragEventArgs e)
         {
@@ -1276,10 +1282,7 @@ namespace NotepadApp
                     if (!openedFiles.ContainsKey(files[0]))
                     {
                         TabPage tab = createNewTab(files[0]);
-                        RichTextBox? rtb = GetCurrentEditor();
                         openedFiles[files[0]] = tab;
-                        fileStates[tab] = rtb != null && rtb.Rtf != null ? rtb.Rtf.GetHashCode() : -1;
-                        modified[tab] = false;
                     }
                     else
                     {
