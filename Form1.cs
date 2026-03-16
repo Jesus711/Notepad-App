@@ -13,6 +13,8 @@ namespace NotepadApp
         private int MIN_CHARACTERS_FOR_TAB = 7;
         private StringBuilder measurement_string = new StringBuilder();
 
+        private bool changedTheme = false;
+
         private Size lastWindowSize;
 
         private int hoverIndex = -1;
@@ -141,6 +143,8 @@ namespace NotepadApp
             {
                 string filePath = args[0];
                 string extension = Path.GetExtension(filePath);
+                MessageBox.Show(filePath + " " + extension, "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
                 // If file trying to be opened using this app,
                 // Check if the extension is valid and able to be opened if not, return
                 if (File.Exists(filePath) && (extension == ".rtf" || extension == ".txt"))
@@ -154,6 +158,11 @@ namespace NotepadApp
                         TabPage tab = createNewTab(filePath);
                         openedFiles[filePath] = tab;
                     }
+                    MessageBox.Show(filePath + " " + extension, "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                else
+                {
+                    MessageBox.Show("Unable to open that file", "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
 
@@ -205,8 +214,8 @@ namespace NotepadApp
             tabWidth = fontSize.Width;
             tabHeight = fontSize.Height;
 
-            MIN_CHARACTERS_FOR_TAB = length;
-            Properties.Settings.Default.MIN_CHARACTERS = length;
+            MIN_CHARACTERS_FOR_TAB = length - 1;
+            Properties.Settings.Default.MIN_CHARACTERS = length - 1;
             Properties.Settings.Default.Save();
 
         }
@@ -444,6 +453,11 @@ namespace NotepadApp
 
         private void Rtb_TextChanged(object? sender, EventArgs e)
         {
+            if (changedTheme)
+            {
+                return;
+            }
+
             Panel? linePanel = GetLinePanel();
             if (linePanel != null)
             {
@@ -760,6 +774,7 @@ namespace NotepadApp
         private void darkModeToolStripMenuItem_Click(object sender, EventArgs e)
         {
             bool isDark = darkModeToolStripMenuItem.Checked;
+            changedTheme = true;
 
             ApplyTheme(isDark);
 
@@ -795,6 +810,7 @@ namespace NotepadApp
                 }
             }
 
+            changedTheme = true;
 
             foreach (TabPage tab in tabControl1.TabPages)
             {
@@ -821,6 +837,8 @@ namespace NotepadApp
                     }
                 }
             }
+
+            changedTheme = false;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -843,23 +861,21 @@ namespace NotepadApp
                     extension = Path.GetExtension(path);
                 }
 
-
                 if (!notifySaveChanges)
                 {
-                    if (string.IsNullOrEmpty(extension))
+                    if (extension == "")
                     {
                         notifySaveChanges = modified[tab];
                     }
                     // Check on Form Closing if any files were modified or has the same hashcode
                     else if(extension == ".rtf" && editor != null && editor.Rtf != null)
                     {
-                        notifySaveChanges = editor.Rtf.GetHashCode() == fileStates[tab];
+                        notifySaveChanges = editor.Rtf.GetHashCode() != fileStates[tab];
                     }
                     else if (extension == ".txt" && editor != null)
                     {
-                        notifySaveChanges = editor.Text.GetHashCode() == fileStates[tab];
+                        notifySaveChanges = editor.Text.GetHashCode() != fileStates[tab];
                     }
-                    
                 }
 
                 if (!string.IsNullOrEmpty(path))
@@ -989,11 +1005,29 @@ namespace NotepadApp
 
             if (closeButton.Contains(e.Location))
             {
-                tabControl1.TabPages.RemoveAt(selectedIndex);
-                if (filePath != null)
+                if (modified[tab])
                 {
-                    openedFiles.Remove(filePath);
+                    DialogResult res = MessageBox.Show("This file contains unsaved changes. Are you sure you want to close this file?", "Unsaved Changes", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+                    if (res == DialogResult.Yes)
+                    {
+                        tabControl1.TabPages.RemoveAt(selectedIndex);
+                        if (filePath != null)
+                        {
+                            openedFiles.Remove(filePath);
+                        }
+                        if (tabControl1.TabPages.Count == 0)
+                        {
+                            createNewTab();
+                        }
+                    }
+                    else
+                    {
+                        return;
+                    }
+
                 }
+
             }
         }
 
