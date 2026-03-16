@@ -142,28 +142,7 @@ namespace NotepadApp
             if (args != null && args.Length > 0)
             {
                 string filePath = args[0];
-                string extension = Path.GetExtension(filePath);
-                MessageBox.Show(filePath + " " + extension, "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-                // If file trying to be opened using this app,
-                // Check if the extension is valid and able to be opened if not, return
-                if (File.Exists(filePath) && (extension == ".rtf" || extension == ".txt"))
-                {
-                    if (openedFiles.ContainsKey(filePath))
-                    {
-                        tabControl1.SelectedTab = openedFiles[filePath];
-                    }
-                    else
-                    {
-                        TabPage tab = createNewTab(filePath);
-                        openedFiles[filePath] = tab;
-                    }
-                    MessageBox.Show(filePath + " " + extension, "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-                else
-                {
-                    MessageBox.Show("Unable to open that file", "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                checkFileSupported(filePath);
             }
 
             // Incase files stored in property setting were deleted 
@@ -179,6 +158,32 @@ namespace NotepadApp
             darkModeToolStripMenuItem.Checked = savedTheme;
             ApplyTheme(savedTheme);
             ApplyFont();
+        }
+
+        private bool checkFileSupported(string filePath)
+        {
+            string extension = Path.GetExtension(filePath);
+
+            if (extension != ".rtf" && extension != ".txt")
+            {
+                MessageBox.Show("Unable to open that file", "Unsupported File", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            // If file trying to be opened using this app,
+            // Check if the extension is valid and able to be opened if not, return
+            else if (File.Exists(filePath) && (extension == ".rtf" || extension == ".txt"))
+            {
+                if (openedFiles.ContainsKey(filePath))
+                {
+                    tabControl1.SelectedTab = openedFiles[filePath];
+                }
+                else
+                {
+                    TabPage tab = createNewTab(filePath);
+                    openedFiles[filePath] = tab;
+                }
+            }
+            return true;
         }
 
 
@@ -654,6 +659,11 @@ namespace NotepadApp
             {
                 filePath = openFileDialog.FileName;
 
+                if(!checkFileSupported(filePath))
+                {
+                    return;
+                }
+
                 if (openedFiles.TryGetValue(filePath, out var existingTab))
                 {
 
@@ -1016,16 +1026,25 @@ namespace NotepadApp
                         {
                             openedFiles.Remove(filePath);
                         }
-                        if (tabControl1.TabPages.Count == 0)
-                        {
-                            createNewTab();
-                        }
                     }
                     else
                     {
                         return;
                     }
 
+                }
+                else
+                {
+                    tabControl1.TabPages.RemoveAt(selectedIndex);
+                    if (filePath != null)
+                    {
+                        openedFiles.Remove(filePath);
+                    }
+                }
+
+                if (tabControl1.TabPages.Count == 0)
+                {
+                    createNewTab();
                 }
 
             }
