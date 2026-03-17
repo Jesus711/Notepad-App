@@ -221,8 +221,6 @@ namespace NotepadApp
                 measurement_string.Append('M');
             }
 
-            // Increase Size or add extra character space for modified Indicator
-            Font size = new Font(tabFont.FontFamily, tabFont.Size + 1, tabFont.Style);
 
             Size fontSize = TextRenderer.MeasureText(measurement_string.ToString(), tabFont);
             tabWidth = fontSize.Width;
@@ -1304,6 +1302,7 @@ namespace NotepadApp
             }
 
             tabFont = newFont;
+            updateMeasurementString(0);
             Properties.Settings.Default.TabFont = newFont;
             Properties.Settings.Default.Save();
             ApplyFont();
