@@ -17,6 +17,8 @@ namespace NotepadApp
 
         private Size lastWindowSize;
 
+        private float lastZoomFactor = 1f;
+
         private int hoverIndex = -1;
         private Dictionary<string, TabPage> openedFiles = new Dictionary<string, TabPage>();
         private Dictionary<TabPage, int> fileStates = new Dictionary<TabPage, int>();
@@ -71,28 +73,36 @@ namespace NotepadApp
                 case "Top":
                     tabControl1.Alignment = TabAlignment.Top;
                     topToolStripMenuItem.Checked = true;
+                    tabControl1.Multiline = false;
+
                     break;
                 case "Left":
                     tabControl1.Alignment = TabAlignment.Left;
                     leftToolStripMenuItem.Checked = true;
+                    tabControl1.Multiline = true;
+
                     break;
                 case "Bottom":
                     tabControl1.Alignment = TabAlignment.Bottom;
                     bottomToolStripMenuItem.Checked = true;
+                    tabControl1.Multiline = false;
+
                     break;
                 case "Right":
                     tabControl1.Alignment = TabAlignment.Right;
                     rightToolStripMenuItem.Checked = true;
+                    tabControl1.Multiline = true;
                     break;
 
                 default:
                     tabControl1.Alignment = TabAlignment.Top;
                     topToolStripMenuItem.Checked = true;
+                    tabControl1.Multiline = false;
                     break;
             }
-
-
             showLineNumbersToolStripMenuItem.Checked = Properties.Settings.Default.ShowLineNumbers;
+            statusStrip1.Visible = Properties.Settings.Default.showStatusBar;
+            showStatusBarToolStripMenuItem.Checked = Properties.Settings.Default.showStatusBar;
 
             // Shortcuts
             saveNoteToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.S;
@@ -104,7 +114,6 @@ namespace NotepadApp
             leftToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Left;
             bottomToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Down;
             rightToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Right;
-            tabControl1.Multiline = false;
 
             // Removes the Image and Check Margin from Drop menu items that have no need for them
             var fileMenu = fileToolStripMenuItem.DropDown as ToolStripDropDownMenu;
@@ -248,6 +257,8 @@ namespace NotepadApp
             rtb.VScroll += Rtb_VScroll;
             rtb.TextChanged += Rtb_TextChanged;
             rtb.SizeChanged += Rtb_SizeChanged;
+            rtb.MouseWheel += Rtb_MouseWheel;
+            rtb.MouseDown += Rtb_MouseDown;
 
             rtb.ContextMenuStrip = buildContextMenu();
 
@@ -256,6 +267,38 @@ namespace NotepadApp
             rtb.BackColor = darkMode ? Color.FromArgb(30, 30, 30) : Color.White;
             rtb.ForeColor = darkMode ? Color.White : Color.Black;
             return rtb;
+        }
+
+        private void Rtb_MouseDown(object? sender, MouseEventArgs e)
+        {
+            RichTextBox? rtb = sender as RichTextBox;
+
+            if (rtb == null) return;
+
+            updateLNCOL(rtb);
+        }
+
+        private void Rtb_MouseWheel(object? sender, MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            RichTextBox? rtb = sender as RichTextBox;
+
+            if (rtb == null) return;
+            checkZoom(rtb.ZoomFactor);
+        }
+
+        private void checkZoom(float zoomFactor)
+        {
+            if (lastZoomFactor != zoomFactor)
+            {
+                zoomLabel.Text = "Zoom: " + (int)(zoomFactor * 100) + "%";
+                lastZoomFactor = zoomFactor;
+            }
+        }
+
+        private void updateCharCount(RichTextBox rtb)
+        {
+            char_count.Text = "Character Count: " + rtb.Text.Length;
         }
 
         private ContextMenuStrip buildContextMenu()
@@ -442,7 +485,8 @@ namespace NotepadApp
         private void Copy_Click(object? sender, EventArgs e)
         {
             RichTextBox? textBox = GetCurrentEditor();
-            if (textBox != null) {
+            if (textBox != null)
+            {
                 textBox.Copy();
             }
         }
@@ -470,13 +514,30 @@ namespace NotepadApp
             }
 
             TabPage? current = tabControl1.SelectedTab;
-            if (current != null && !modified[current]) {
+            if (current != null && !modified[current])
+            {
                 current.Text = "* " + current.Text;
                 modified[current] = true;
             }
 
+            RichTextBox? rtb = sender as RichTextBox;
+            if (rtb == null) return;
 
+            updateCharCount(rtb);
+            checkZoom(rtb.ZoomFactor);
+            updateLNCOL(rtb);
         }
+
+
+        private void updateLNCOL(RichTextBox rtb)
+        {
+            int index = rtb.SelectionStart;
+            int line = rtb.GetLineFromCharIndex(index);
+            int col = index - rtb.GetFirstCharIndexFromLine(line);
+            lineColLabel.Text = $"Ln {line + 1}, Col {col + 1}";
+        }
+
+
 
         private void Rtb_VScroll(object? sender, EventArgs e)
         {
@@ -515,6 +576,7 @@ namespace NotepadApp
             lineNumberPanel.Padding = new Padding(2, 12, 2, 12);
 
             RichTextBox editor = createNoteEditor();
+            updateCharCount(editor);
 
             if (string.IsNullOrEmpty(filePath))
             {
@@ -659,7 +721,7 @@ namespace NotepadApp
             {
                 filePath = openFileDialog.FileName;
 
-                if(!checkFileSupported(filePath))
+                if (!checkFileSupported(filePath))
                 {
                     return;
                 }
@@ -806,6 +868,9 @@ namespace NotepadApp
             menuStrip1.BackColor = menuBack;
             menuStrip1.ForeColor = menuFore;
 
+            statusStrip1.BackColor = menuBack;
+            statusStrip1.ForeColor = menuFore;
+
             foreach (ToolStripMenuItem item in menuStrip1.Items)
             {
                 item.BackColor = menuBack;
@@ -878,7 +943,7 @@ namespace NotepadApp
                         notifySaveChanges = modified[tab];
                     }
                     // Check on Form Closing if any files were modified or has the same hashcode
-                    else if(extension == ".rtf" && editor != null && editor.Rtf != null)
+                    else if (extension == ".rtf" && editor != null && editor.Rtf != null)
                     {
                         notifySaveChanges = editor.Rtf.GetHashCode() != fileStates[tab];
                     }
@@ -898,7 +963,8 @@ namespace NotepadApp
             {
                 DialogResult result = MessageBox.Show("Closing the application will cause for all unsaved changes to be lost. Do you still want to close the app?",
                 "Unsaved Changes", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                if (result == DialogResult.No) {
+                if (result == DialogResult.No)
+                {
                     e.Cancel = true;
                     return;
                 }
@@ -909,7 +975,8 @@ namespace NotepadApp
             Properties.Settings.Default.OpenFiles = string.Join("|", paths);
 
 
-            if (this.WindowState == FormWindowState.Normal) {
+            if (this.WindowState == FormWindowState.Normal)
+            {
                 Properties.Settings.Default.LastWindowSize = this.Size;
                 Properties.Settings.Default.lastLocation = this.Location;
 
@@ -987,8 +1054,8 @@ namespace NotepadApp
             if (e.Index == tab.SelectedIndex || e.Index == hoverIndex)
             {
                 Rectangle closeButton = new Rectangle(
-                    tabRect.Right - 28,
-                    tabRect.Top + 12,
+                    tabRect.Right - 30,
+                    tabRect.Top + 10,
                     26,
                     26
                 );
@@ -1007,8 +1074,8 @@ namespace NotepadApp
             Rectangle tabRect = tabControl1.GetTabRect(selectedIndex);
 
             Rectangle closeButton = new Rectangle(
-                tabRect.Right - 28,
-                tabRect.Top + 12,
+                tabRect.Right - 30,
+                tabRect.Top + 10,
                 26,
                 26
             );
@@ -1054,6 +1121,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Bottom;
+            tabControl1.Multiline = false;
             Properties.Settings.Default.Alignment = "Bottom";
             Properties.Settings.Default.Save();
             updateTabSize();
@@ -1063,6 +1131,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Top;
+            tabControl1.Multiline = false;
             Properties.Settings.Default.Alignment = "Top";
             Properties.Settings.Default.Save();
             updateTabSize();
@@ -1072,6 +1141,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Left;
+            tabControl1.Multiline = true;
             Properties.Settings.Default.Alignment = "Left";
             Properties.Settings.Default.Save();
             updateTabSize();
@@ -1081,6 +1151,7 @@ namespace NotepadApp
         {
             updateAlignmentCheck();
             tabControl1.Alignment = TabAlignment.Right;
+            tabControl1.Multiline = true;
             Properties.Settings.Default.Alignment = "Right";
             Properties.Settings.Default.Save();
             updateTabSize();
@@ -1168,6 +1239,10 @@ namespace NotepadApp
                     subMenu.Font = uiFont;
                 }
             }
+
+            zoomLabel.Font = uiFont;
+            char_count.Font = uiFont;
+            lineColLabel.Font = uiFont;
 
             updateTabSize();
 
@@ -1311,7 +1386,7 @@ namespace NotepadApp
             {
                 return;
             }
-            
+
             tabControl1.TabPages.Clear();
             modified.Clear();
             fileStates.Clear();
@@ -1359,6 +1434,7 @@ namespace NotepadApp
             if (editor != null)
             {
                 editor.ZoomFactor = 1;
+                checkZoom(1);
             }
         }
 
@@ -1366,11 +1442,11 @@ namespace NotepadApp
         {
             if (tabControl1.Alignment == TabAlignment.Left || tabControl1.Alignment == TabAlignment.Right)
             {
-                tabControl1.ItemSize = new Size(tabHeight + tabFont.Height, tabWidth + (int)tabFont.Size);
+                tabControl1.ItemSize = new Size(tabHeight + 10, tabWidth);
             }
             else
             {
-                tabControl1.ItemSize = new Size(tabWidth + (int)tabFont.Size, tabHeight + tabFont.Height);
+                tabControl1.ItemSize = new Size(tabWidth, tabHeight + 10);
             }
         }
 
@@ -1388,11 +1464,11 @@ namespace NotepadApp
             }
 
 
-            foreach(TabPage page in tabControl1.TabPages)
+            foreach (TabPage page in tabControl1.TabPages)
             {
-                foreach(Panel panel in page.Controls)
+                foreach (Panel panel in page.Controls)
                 {
-                    foreach(Control ctrl in panel.Controls)
+                    foreach (Control ctrl in panel.Controls)
                     {
                         if (ctrl is RichTextBox rtb)
                         {
@@ -1403,6 +1479,23 @@ namespace NotepadApp
             }
             Properties.Settings.Default.EnableWordWrap = wordWrapToolStripMenuItem.Checked;
             Properties.Settings.Default.Save();
+        }
+
+        private void showStatusBarToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            statusStrip1.Visible = showStatusBarToolStripMenuItem.Checked;
+            Properties.Settings.Default.showStatusBar = showStatusBarToolStripMenuItem.Checked;
+            Properties.Settings.Default.Save();
+        }
+        private void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RichTextBox? rtb = GetCurrentEditor();
+
+            if (rtb == null) return;
+
+            updateCharCount(rtb);
+            updateLNCOL(rtb);
+            rtb.ZoomFactor = lastZoomFactor;
         }
     }
 }
