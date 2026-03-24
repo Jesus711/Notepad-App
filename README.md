@@ -1,5 +1,8 @@
-# Notepad App
+<h1><img src="Screenshots/Notepad_Icon.png" width="30"> Notepad App</h1>
 A lightweight and easy-to-use tabbed interface text editor for creating and editing plain text. Designed for simplicity and speed in a clean, distraction-free interface.
+
+![Notepad Application Opened](Screenshots/Notepad.png)
+
 
 ## Basic Editing
 - Create and edit plain text files
@@ -7,16 +10,27 @@ A lightweight and easy-to-use tabbed interface text editor for creating and edit
 - Undo and redo actions
 - Word wrap for better readability
 
+![Context Menu](Screenshots/Context_Menu.png)
+
+
 ## File Management
 - Create new files
 - Open existing text files
 - Save and "Save As" functionality
+
+![File Settings Menu Strip](Screenshots/File_Settings.png)
+
 
 ## Font & Display
 - Customize font style, size, and weight
 - Toggle word wrap on/off
 - Light and dark mode
 - Toggle Line numbers
+
+![Edit Settings Menu Strip](Screenshots/Edit_Settings.png)
+
+
+![View Settings Menu Strip](Screenshots/View_Settings.png)
 
 ## Status Bar
 - View line and column numbers
